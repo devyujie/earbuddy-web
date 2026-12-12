@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>EarBuddy — 耳机电量，一眼就知道。</title>
+    <meta
+      name="description"
+      content="EarBuddy 是一款常驻 Windows 任务栏的蓝牙耳机电量监控。免费、开源，读的是 Windows 自己记下的电量，不向耳机发指令，耳机休眠时也不去打扰它。"
+    />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <script>
+      // Runs before anything is painted. It does what cannot wait for the page's script: it marks the page as
+      // scripted, puts a saved appearance on <html> so the first frame is already in it, and sends a visitor
+      // who chose English to the English page when they open the bare address.
+      (function (root, where) {
+        root.className += " js";
+        try {
+          var saved = JSON.parse(localStorage.getItem("eb-preferences") || "null") || {};
+          var appearance = saved.appearance;
+          if (appearance === "light" || appearance === "dark") {
+            root.setAttribute("data-theme", appearance);
+            root.classList.add(appearance);
+          }
+          if (where.pathname === "/" && saved.locale === "en")
+            where.replace("/en" + where.search + where.hash);
+        } catch (error) {}
+      })(document.documentElement, location);
+    </script>
+    <script type="module" src="/src/entries/zh.tsx"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

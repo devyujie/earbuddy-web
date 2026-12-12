@@ -1,0 +1,13 @@
+# Every text file is stored with LF and checked out as LF, whatever the platform.
+* text=auto eol=lf
+
+# Windows command files need their own line endings.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Images and fonts are compared as they are.
+*.avif binary
+*.webp binary
+*.png binary
+*.ico binary
+*.jpg binary

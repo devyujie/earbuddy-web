@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>EarBuddy — Your earbuds' battery, at a glance.</title>
+    <meta
+      name="description"
+      content="EarBuddy is a Bluetooth earbud battery monitor for the Windows taskbar. Free and open source. It reads the charge Windows already keeps and never wakes your earbuds."
+    />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <script>
+      // Runs before anything is painted, as on the Chinese page; only the entry that follows is different.
+      (function (root, where) {
+        root.className += " js";
+        try {
+          var saved = JSON.parse(localStorage.getItem("eb-preferences") || "null") || {};
+          var appearance = saved.appearance;
+          if (appearance === "light" || appearance === "dark") {
+            root.setAttribute("data-theme", appearance);
+            root.classList.add(appearance);
+          }
+          if (where.pathname === "/" && saved.locale === "en")
+            where.replace("/en" + where.search + where.hash);
+        } catch (error) {}
+      })(document.documentElement, location);
+    </script>
+    <script type="module" src="/src/entries/en.tsx"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

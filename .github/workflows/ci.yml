@@ -1,0 +1,50 @@
+name: CI
+
+# Every change is checked the same way, and a release is what is built: the pages are pre-rendered and then
+# looked over, so that a build which loses the download link or the copyright line cannot be deployed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Formatting, lint, types, tests
+        run: npm run check
+
+      - name: Contrast of every text on every surface it sits on
+        run: npm run check:contrast
+
+      # Given an address, the build does what it does on Vercel: every page says where it is.
+      - name: Build and pre-render the pages, which are looked over as soon as they are
+        env:
+          VITE_SITE_URL: https://example.com
+        run: npm run build:site
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
+          retention-days: 3
