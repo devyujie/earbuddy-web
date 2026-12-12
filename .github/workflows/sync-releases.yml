@@ -1,0 +1,50 @@
+name: Sync releases
+
+# Keeps the site's copy of the app's releases up to date. Every six hours it reads the app's CHANGELOG.md and
+# its GitHub Releases, rewrites src/data/releases.json and latest.json if anything changed, and commits that.
+# The commit is what updates the site: Vercel builds and deploys each change to main.
+#
+# Nothing new, no commit, no build. The script needs no packages, so nothing is installed.
+
+on:
+  schedule:
+    # Every six hours, seventeen minutes past, when the scheduled runners are least busy.
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-releases
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Read the app's changelog and releases
+        run: node scripts/sync-releases.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit what changed
+        run: |-
+          if git diff --quiet -- src/data; then
+            echo "Nothing new."
+            exit 0
+          fi
+          version="$(node -p "require('./src/data/latest.json').latest.version")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/releases.json src/data/latest.json
+          git commit -m "chore(releases): sync to v${version}"
+          git push
+          echo "Committed v${version}."

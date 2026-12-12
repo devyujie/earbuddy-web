@@ -1,0 +1,234 @@
+{
+  "source": "devyujie/earbuddy@v1.2.1",
+  "widths": [640, 968, 1300],
+  "shots": {
+    "home-zh-light": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(238 242 239)",
+      "files": {
+        "640": {
+          "avif": 9163,
+          "webp": 13624
+        },
+        "968": {
+          "avif": 15040,
+          "webp": 23310
+        },
+        "1300": {
+          "avif": 16316,
+          "webp": 32286
+        }
+      }
+    },
+    "home-zh-dark": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(26 30 28)",
+      "files": {
+        "640": {
+          "avif": 10058,
+          "webp": 15438
+        },
+        "968": {
+          "avif": 15819,
+          "webp": 26008
+        },
+        "1300": {
+          "avif": 17073,
+          "webp": 35116
+        }
+      }
+    },
+    "home-en-light": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(238 242 239)",
+      "files": {
+        "640": {
+          "avif": 9943,
+          "webp": 14822
+        },
+        "968": {
+          "avif": 16510,
+          "webp": 25564
+        },
+        "1300": {
+          "avif": 18077,
+          "webp": 35354
+        }
+      }
+    },
+    "home-en-dark": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(26 30 28)",
+      "files": {
+        "640": {
+          "avif": 10699,
+          "webp": 16672
+        },
+        "968": {
+          "avif": 17483,
+          "webp": 28300
+        },
+        "1300": {
+          "avif": 18540,
+          "webp": 37532
+        }
+      }
+    },
+    "devices-zh-light": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(245 245 245)",
+      "files": {
+        "640": {
+          "avif": 5894,
+          "webp": 7050
+        },
+        "968": {
+          "avif": 10832,
+          "webp": 13298
+        },
+        "1300": {
+          "avif": 10122,
+          "webp": 19388
+        }
+      }
+    },
+    "devices-zh-dark": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(23 23 24)",
+      "files": {
+        "640": {
+          "avif": 6082,
+          "webp": 7296
+        },
+        "968": {
+          "avif": 11011,
+          "webp": 13628
+        },
+        "1300": {
+          "avif": 10052,
+          "webp": 19660
+        }
+      }
+    },
+    "devices-en-light": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(245 245 245)",
+      "files": {
+        "640": {
+          "avif": 6558,
+          "webp": 8488
+        },
+        "968": {
+          "avif": 11467,
+          "webp": 14862
+        },
+        "1300": {
+          "avif": 11624,
+          "webp": 20850
+        }
+      }
+    },
+    "devices-en-dark": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(23 23 24)",
+      "files": {
+        "640": {
+          "avif": 6857,
+          "webp": 8714
+        },
+        "968": {
+          "avif": 11685,
+          "webp": 14950
+        },
+        "1300": {
+          "avif": 11234,
+          "webp": 21256
+        }
+      }
+    },
+    "settings-zh-light": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(238 238 238)",
+      "files": {
+        "640": {
+          "avif": 10686,
+          "webp": 12854
+        },
+        "968": {
+          "avif": 19640,
+          "webp": 23374
+        },
+        "1300": {
+          "avif": 20565,
+          "webp": 34400
+        }
+      }
+    },
+    "settings-zh-dark": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(31 31 32)",
+      "files": {
+        "640": {
+          "avif": 10960,
+          "webp": 13220
+        },
+        "968": {
+          "avif": 19853,
+          "webp": 23502
+        },
+        "1300": {
+          "avif": 19793,
+          "webp": 34348
+        }
+      }
+    },
+    "settings-en-light": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(238 238 238)",
+      "files": {
+        "640": {
+          "avif": 11862,
+          "webp": 14670
+        },
+        "968": {
+          "avif": 20526,
+          "webp": 25878
+        },
+        "1300": {
+          "avif": 22233,
+          "webp": 35730
+        }
+      }
+    },
+    "settings-en-dark": {
+      "width": 1300,
+      "height": 900,
+      "tint": "rgb(31 31 32)",
+      "files": {
+        "640": {
+          "avif": 12084,
+          "webp": 14984
+        },
+        "968": {
+          "avif": 20834,
+          "webp": 25498
+        },
+        "1300": {
+          "avif": 21221,
+          "webp": 35624
+        }
+      }
+    }
+  }
+}

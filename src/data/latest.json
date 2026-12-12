@@ -1,0 +1,32 @@
+{
+  "source": {
+    "owner": "devyujie",
+    "repo": "earbuddy",
+    "branch": "dev",
+    "file": "CHANGELOG.md"
+  },
+  "app": {
+    "page": "https://github.com/devyujie/earbuddy",
+    "releases": "https://github.com/devyujie/earbuddy/releases",
+    "issues": "https://github.com/devyujie/earbuddy/issues"
+  },
+  "latest": {
+    "version": "1.2.1",
+    "tag": "v1.2.1",
+    "title": "EarBuddy 1.2.1",
+    "date": "2026-12-09",
+    "publishedAt": "2026-12-09T04:49:19Z",
+    "url": "https://github.com/devyujie/earbuddy/releases/tag/v1.2.1",
+    "installer": {
+      "name": "EarBuddy-Setup-1.2.1.exe",
+      "url": "https://github.com/devyujie/earbuddy/releases/download/v1.2.1/EarBuddy-Setup-1.2.1.exe",
+      "size": 13256648
+    },
+    "portable": {
+      "name": "EarBuddy-1.2.1-win-portable.zip",
+      "url": "https://github.com/devyujie/earbuddy/releases/download/v1.2.1/EarBuddy-1.2.1-win-portable.zip",
+      "size": 17028466
+    }
+  },
+  "updatedAt": "2026-12-11T10:52:35.100Z"
+}
