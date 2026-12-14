@@ -83,7 +83,7 @@ export function ScreensSection() {
         </Reveal>
 
         <Reveal className="mx-auto mt-14 max-w-[56rem] sm:mt-20">
-          <div className="rounded-3xl border border-separator bg-cell p-2 shadow-[0_30px_70px_-30px_rgb(0_0_0/0.3)] sm:p-3">
+          <div className="rounded-[1rem] border border-separator bg-cell p-1.5 shadow-[0_30px_70px_-30px_rgb(0_0_0/0.3)] sm:rounded-[1.375rem] sm:p-2.5">
             <Shot page="home" alt={t("home.shot.alt")} sizes={HERO_SHOT_SIZES} />
           </div>
         </Reveal>

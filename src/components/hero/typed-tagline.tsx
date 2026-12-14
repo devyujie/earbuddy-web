@@ -54,7 +54,7 @@ export function TypedTagline({
     <p
       data-still={still || undefined}
       className={cn(
-        "mt-5 grid min-h-[1.6em] place-items-center text-center font-medium text-label-2",
+        "mt-5 grid w-full min-h-[1.6em] place-items-center text-center font-medium text-label-2",
         "text-[clamp(1.25rem,1.0781rem+0.7vw,1.5rem)] tracking-[-0.014em]",
         className,
       )}

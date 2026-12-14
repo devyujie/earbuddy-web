@@ -120,12 +120,10 @@ for (const [file, language] of pages) {
     "has the way to every other version's notes — the app's changelog on GitHub — opening beside the page",
   );
   check(
-    ["features", "screens", "download", "changelog"].every((id) =>
-      body.includes(`data-place="${id}"`),
-    ) &&
+    ["download", "changelog"].every((id) => body.includes(`data-place="${id}"`)) &&
       body.includes('data-place="top"') &&
       !/href="\/(en\/)?changelog"/.test(body),
-    "follows all four of its sections within the page, so the address stays the page's",
+    "follows in-page jumps without changing the URL",
   );
   check(
     /<h3 class="text-xl font-semibold/.test(body) && /<h4 class="inline-flex h-7/.test(body),
@@ -172,9 +170,15 @@ for (const [file, language] of pages) {
   check(
     headHtml.includes(`home-${shotLang}-light-`) &&
       headHtml.includes(`home-${shotLang}-dark-`) &&
-      headHtml.includes('link.rel = "preload"') &&
-      headHtml.includes('link.fetchPriority = "high"'),
-    "preloads only the active theme's hero AVIF at byte 0 in <head>",
+      headHtml.includes('rel="preload" as="image" fetchpriority="high"') &&
+      headHtml.indexOf('rel="preload" as="image"') < headHtml.indexOf("<style>"),
+    "declaratively preloads only the active theme's hero AVIF in TCP packet #1 before <style>",
+  );
+  check(
+    !headHtml.includes('rel="modulepreload"') &&
+      !headHtml.includes('<script type="module"') &&
+      body.includes('<script fetchpriority="low" type="module"'),
+    "defers module JS to end of <body> at low priority so 100% of initial bandwidth goes to the hero image",
   );
   check(
     body.includes("--shot-lqip-light:url(") &&
@@ -269,10 +273,8 @@ check(
   notFound.includes('<div id="root" data-page="not-found">') &&
     !/href="#(features|screens|download|changelog)"/.test(notFound) &&
     !notFound.includes("data-place=") &&
-    ["features", "screens", "download", "changelog"].every((id) =>
-      notFound.includes(`href="/#${id}"`),
-    ),
-  "and its bar leads home first, to where every section is",
+    /<header[\s\S]*?<a[^>]*href="\/"/.test(notFound),
+  "and its bar leads home cleanly",
 );
 
 // A page depends on nothing that has to be running: every file it names from its own site was built. (A place

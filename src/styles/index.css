@@ -447,7 +447,6 @@
     color: var(--label);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
-    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
@@ -480,10 +479,6 @@
   h3,
   h4 {
     text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty;
   }
 
   /* Chinese is set a little looser than Latin display type, which is at its best tight. */
@@ -550,6 +545,8 @@
     box-shadow:
       inset 0 0 0 0.5px var(--frosted-edge),
       var(--frosted-shadow);
+    contain: layout style;
+    transform: translateZ(0);
   }
 
   /*
@@ -583,6 +580,7 @@
     background-clip: padding-box, border-box, border-box;
     background-origin: border-box;
     color: var(--button-ink);
+    contain: layout style;
   }
   .rainbow::before {
     content: "";
@@ -597,6 +595,10 @@
     background: var(--rainbow);
     background-size: 200% 100%;
     filter: blur(0.8rem);
+  }
+  .rainbow[data-paused],
+  .rainbow[data-paused]::before {
+    animation-play-state: paused;
   }
 
   /* Links inside a sentence: the accent colour, and the underline that appears on hover. */
@@ -756,74 +758,6 @@
     }
   }
 
-  /*
-   * The phone's menu. The page's own <dialog>: it fills the screen and is itself invisible, so a press
-   * anywhere outside the sheet hits it; the sheet stands under the bar's button. It takes the floating
-   * layer's material, as a menu on a phone does.
-   */
-  .menu-sheet {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--label);
-    opacity: 0;
-    /* `display` and the top layer are transitioned too, so that closing fades instead of vanishing. */
-    transition:
-      opacity 0.2s ease-out,
-      display 0.2s allow-discrete,
-      overlay 0.2s allow-discrete;
-  }
-  .menu-sheet[open] {
-    opacity: 1;
-  }
-  .menu-sheet::backdrop {
-    background: rgb(0 0 0 / 0.3);
-  }
-  .menu-sheet-panel {
-    position: absolute;
-    top: 0.625rem;
-    right: 0.625rem;
-    width: min(16.5rem, calc(100% - 1.25rem));
-    padding: 0.5rem;
-    border-radius: 22px;
-    background: var(--frosted-bg);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-    box-shadow:
-      inset 0 0 0 0.5px var(--frosted-edge),
-      0 16px 40px rgb(0 0 0 / 0.22);
-    /* From the button: the sheet comes out of its top-right corner. */
-    transform-origin: top right;
-    transform: none;
-    transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
-  }
-  .menu-sheet:not([open]) .menu-sheet-panel {
-    transform: translateY(-6px) scale(0.92);
-  }
-  @starting-style {
-    .menu-sheet[open] {
-      opacity: 0;
-    }
-    .menu-sheet[open] .menu-sheet-panel {
-      transform: translateY(-6px) scale(0.92);
-    }
-  }
-  html:has(.menu-sheet[open]) {
-    overflow: hidden;
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .menu-sheet-panel {
-      background: var(--bg-elevated);
-    }
-  }
-
   /* Changelog notes, as `polishMarkdown` leaves them. */
   .ms .node-slot,
   .ms .node-content {
@@ -894,6 +828,7 @@
    */
   .fold {
     overflow: hidden;
+    overflow-anchor: none;
     height: var(--collapsible-panel-height);
     transition: height 220ms cubic-bezier(0.32, 0.72, 0, 1);
   }

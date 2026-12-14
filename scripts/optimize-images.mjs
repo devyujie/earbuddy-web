@@ -43,8 +43,8 @@ const LANGUAGES = ["zh", "en"];
 const SUFFIX = { light: "", dark: "-dark" };
 /** Widths in CSS pixels. The sources are 1300 wide, so no picture is ever upscaled. */
 const WIDTHS = [480, 640, 968, 1300];
-/** Tiny inline preview width: ~150 bytes of WebP as a data URI, painted at byte 0 so no gray box ever flashes. */
-const LQIP_WIDTH = 32;
+/** Tiny inline preview width: ~260 bytes of crisp WebP as a data URI, painted at byte 0 so no gray box ever flashes. */
+const LQIP_WIDTH = 48;
 
 /** Every shot the site shows: `home-zh.png`, which it shows as `home-zh-light`, and so on. */
 const SHOTS = PAGES.flatMap((page) =>
@@ -92,8 +92,7 @@ async function makeLqip(image) {
   const buf = await image
     .clone()
     .resize({ width: LQIP_WIDTH })
-    .blur(0.5)
-    .webp({ quality: 28, effort: 6 })
+    .webp({ quality: 32, effort: 6 })
     .toBuffer();
   return `data:image/webp;base64,${buf.toString("base64")}`;
 }
@@ -239,7 +238,7 @@ async function main() {
       sources[name] = digest;
       const base = await readFile(path.join(OUT, `${id}-1300.webp`));
       const image = sharp(base);
-      const lqip = existing.lqip || (await makeLqip(image));
+      const lqip = force || !existing.lqip ? await makeLqip(image) : existing.lqip;
       const hash = digest.slice(0, 8);
       /** @type {Record<string, Encoded>} */
       const files = { ...existing.files };

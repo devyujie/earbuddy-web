@@ -1,11 +1,9 @@
 import { useEffect, useState, type RefObject } from "react";
 
 /**
- * Whether an element has come into view, as `IntersectionObserver` sees it. With `once`, that is settled the
- * first time it happens and the observer lets go.
- *
- * @param ref The element.
- * @param amount How much of it has to be in view to count, from 0 to 1.
+ * Whether an element is currently in view, as `IntersectionObserver` sees it. With `once`, that is settled
+ * the first time it enters and the observer lets go; with `once: false`, it tracks both entering and leaving
+ * so off-screen animations can pause and save main-thread work.
  */
 export function useInView(
   ref: RefObject<Element | null>,
@@ -16,16 +14,20 @@ export function useInView(
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    // Without the observer there is no knowing; starting is the safer wrong answer than never starting.
     if (typeof IntersectionObserver === "undefined") {
       const soon = window.setTimeout(() => setInView(true), 0);
       return () => window.clearTimeout(soon);
     }
     const observer = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        setInView(true);
-        if (once) observer.disconnect();
+        const visible = entries.some((entry) => entry.isIntersecting);
+        if (once) {
+          if (!visible) return;
+          setInView(true);
+          observer.disconnect();
+        } else {
+          setInView(visible);
+        }
       },
       { threshold: amount },
     );

@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!--HERO_PRELOAD_LINKS-->
     <title>EarBuddy — Your earbuds' battery, at a glance.</title>
     <meta
       name="description"
@@ -14,9 +15,9 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
     <script>
-      // Runs before anything is painted, as on the Chinese page: applies saved theme and preloads only the
-      // active theme's hero AVIF at byte 0.
-      (function (root, where, head) {
+      // Runs before anything is painted, as on the Chinese page: applies saved theme and aligns the
+      // declarative hero preload when saved appearance overrides the OS color scheme.
+      (function (root, where, doc) {
         root.className += " js";
         try {
           var saved = JSON.parse(localStorage.getItem("eb-preferences") || "null") || {};
@@ -24,37 +25,33 @@
           if (appearance === "light" || appearance === "dark") {
             root.setAttribute("data-theme", appearance);
             root.classList.add(appearance);
+            var want = doc.querySelector('link[data-hero-preload="' + appearance + '"]');
+            var other = doc.querySelector(
+              'link[data-hero-preload="' + (appearance === "dark" ? "light" : "dark") + '"]',
+            );
+            if (other) other.remove();
+            if (want) want.media = "all";
           }
           if (where.pathname === "/" && saved.locale === "en") {
             where.replace("/en" + where.search + where.hash);
-            return;
-          }
-          var hero = /*HERO_PRELOAD*/ null;
-          if (hero) {
-            var active =
-              appearance === "light" || appearance === "dark"
-                ? appearance
-                : window.matchMedia("(prefers-color-scheme: dark)").matches
-                  ? "dark"
-                  : "light";
-            var srcset = hero[active] || hero.light;
-            if (srcset) {
-              var link = document.createElement("link");
-              link.rel = "preload";
-              link.as = "image";
-              link.type = "image/avif";
-              link.fetchPriority = "high";
-              link.imageSrcset = srcset;
-              link.imageSizes = hero.sizes;
-              head.appendChild(link);
-            }
           }
         } catch (error) {}
-      })(document.documentElement, location, document.head);
+      })(document.documentElement, location, document);
     </script>
     <script type="module" src="/src/entries/en.tsx"></script>
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      (function (r, d) {
+        var dark =
+          r.classList.contains("dark") ||
+          (!r.classList.contains("light") && matchMedia("(prefers-color-scheme: dark)").matches);
+        var img = d.querySelector(
+          '[data-hero-shot] picture[data-appearance="' + (dark ? "dark" : "light") + '"] img',
+        );
+        if (img) img.loading = "eager";
+      })(document.documentElement, document);
+    </script>
   </body>
 </html>

@@ -112,6 +112,7 @@ function PicturePair({
         appearance === "dark" && !hasDark ? null : (
           <picture
             key={`${language}-${appearance}`}
+            data-appearance={appearance}
             className={cn(
               appearance === "dark" ? "hidden dark:block" : "block dark:hidden",
               className,
@@ -207,7 +208,11 @@ export function Shot({ page, alt, sizes, className, priority = false }: ShotProp
   return (
     <div
       ref={frameRef}
-      className={cn("shot-frame relative overflow-hidden rounded-[1.25rem]", className)}
+      data-hero-shot={priority ? "" : undefined}
+      className={cn(
+        "shot-frame relative overflow-hidden rounded-[0.625rem] sm:rounded-[0.75rem]",
+        className,
+      )}
       style={
         {
           aspectRatio: `${light.width} / ${light.height}`,

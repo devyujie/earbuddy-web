@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { BrandMark } from "@/components/icons/brand-mark";
 import { BUILD_YEAR } from "@/data/build";
 import { SITE } from "@/data/site";
 import { localePath, useI18n } from "@/i18n";
@@ -72,7 +73,7 @@ export function SiteFooter() {
             data-place="top"
             className="flex h-11 w-fit items-center gap-2.5 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <img src="/mark.svg" width="36" height="36" alt="" decoding="async" />
+            <BrandMark size={36} />
             <span className="text-[17px] font-semibold tracking-[-0.01em]">{SITE.name}</span>
           </a>
 

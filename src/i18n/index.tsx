@@ -52,7 +52,7 @@ export function interpolate(template: string, values: Values = {}): string {
 const messageCache = new Map<Locale, Messages>();
 const inFlight = new Map<Locale, Promise<{ messages: Messages; changelog: LatestChangelog }>>();
 
-async function loadLocaleBundle(
+export async function loadLocaleBundle(
   locale: Locale,
 ): Promise<{ messages: Messages; changelog: LatestChangelog }> {
   const cachedMessages = messageCache.get(locale);

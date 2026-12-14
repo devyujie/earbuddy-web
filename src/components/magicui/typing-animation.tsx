@@ -78,7 +78,8 @@ export function TypingAnimation({
   const [currentCharIndex, setCurrentCharIndex] = useState(0);
   const [phase, setPhase] = useState<"typing" | "pause" | "deleting">("typing");
   const elementRef = useRef<HTMLElement | null>(null);
-  const isInView = useInView(elementRef, { amount: 0.3, once: true });
+  // Pause off-screen so scrolling to interactive sections incurs zero background typing timers.
+  const isInView = useInView(elementRef, { amount: 0.1, once: false });
 
   const wordsToAnimate = useMemo(() => words ?? (children ? [children] : []), [words, children]);
   const hasMultipleWords = wordsToAnimate.length > 1;
@@ -202,11 +203,7 @@ export function TypingAnimation({
   return (
     <Element
       ref={elementRef}
-      className={cn(
-        "leading-20 tracking-[-0.02em]",
-        Component === "span" && "inline-block",
-        className,
-      )}
+      className={cn("tracking-[-0.02em]", Component === "span" && "inline-block", className)}
       {...props}
     >
       {displayedText}

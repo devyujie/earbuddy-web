@@ -1,8 +1,13 @@
 const HERO_SIZES = "(min-width: 68rem) 63rem, 91vw";
 
+/** Escapes for inside an element's text or an attribute's value. @param {unknown} value */
+const escaped = (value) =>
+  String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+
 /**
  * Builds the light/dark AVIF srcset descriptor for the opening screen's hero screenshot from `shots.json`,
- * so `<head>` can preload only the visitor's active theme at byte 0 for any future synced screenshots.
+ * so `<head>` can declaratively preload only the visitor's active theme in TCP packet #1 for any future
+ * synced screenshots.
  *
  * @param {{ widths?: number[], shots?: Record<string, { hash?: string }> }} manifest
  * @param {"zh-CN" | "en"} locale
@@ -26,31 +31,37 @@ export function heroPreloadFor(manifest, locale) {
 }
 
 /**
- * Puts what was drawn for a page into its template: the tree the browser takes over goes into `#root`, with
- * the page's name on the root for that script to check against the address, and injects hero preload data
- * into `<head>` so LCP begins fetching before `<body>` parses.
+ * Declarative `<link rel="preload">` tags placed at the very top of `<head>` so the browser's C++ preload
+ * scanner discovers the active theme's hero AVIF in the first TCP packet, before `<style>` or any script.
  *
- * The pre-render (scripts/prerender.mjs) assembles the built pages this way, and the dev server
- * (vite.config.ts) assembles what it serves the same way, from this one function: what is reviewed while
- * developing is what is built.
+ * @param {{ light: string, dark: string, sizes: string } | null} heroPreload
+ */
+function heroPreloadLinks(heroPreload) {
+  if (!heroPreload) return "";
+  const sizes = escaped(heroPreload.sizes);
+  return [
+    `<link rel="preload" as="image" fetchpriority="high" imagesrcset="${escaped(heroPreload.light)}" imagesizes="${sizes}" media="(prefers-color-scheme: light)" data-hero-preload="light" />`,
+    `    <link rel="preload" as="image" fetchpriority="high" imagesrcset="${escaped(heroPreload.dark)}" imagesizes="${sizes}" media="(prefers-color-scheme: dark)" data-hero-preload="dark" />`,
+  ].join("\n");
+}
+
+/**
+ * Puts what was drawn for a page into its template: the tree the browser takes over goes into `#root`, with
+ * the page's name on the root for that script to check against the address, and injects declarative hero
+ * preload links at the very top of `<head>`.
  *
  * @param {{ template: string, root: string, tail?: string, page: "home" | "not-found", heroPreload?: { light: string, dark: string, sizes: string } | null }} parts
  * @returns {string}
  */
 export function drawPage({ template, root, tail = "", page, heroPreload = null }) {
-  const preloadJson = heroPreload ? JSON.stringify(heroPreload).replaceAll("<", "\\u003c") : "null";
   let html = template
-    .replace("/*HERO_PRELOAD*/ null", () => preloadJson)
+    .replace("<!--HERO_PRELOAD_LINKS-->", () => heroPreloadLinks(heroPreload))
     .replace('<div id="root"></div>', () => `<div id="root" data-page="${page}">${root}</div>`);
   if (tail) {
     html = html.replace("</body>", () => `${tail}\n</body>`);
   }
   return html;
 }
-
-/** Escapes for inside an element's text or an attribute's value. @param {unknown} value */
-const escaped = (value) =>
-  String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 
 /**
  * Names a page that is not the opening one, in a template the opening page was written for: its title and its

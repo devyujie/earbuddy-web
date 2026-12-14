@@ -4,7 +4,7 @@ import { BrowserRouter } from "react-router";
 
 import { AppRoutes, pageAt } from "@/app/routes";
 import type { LatestChangelog } from "@/data/changelog";
-import { I18nProvider, type Locale, type Messages } from "@/i18n";
+import { I18nProvider, loadLocaleBundle, type Locale, type Messages } from "@/i18n";
 import { followPlaces, followTheFragment } from "@/lib/place";
 import { warmBelowTheFold, warmShot } from "@/lib/shot-preload";
 import { resolvedAppearance } from "@/stores/preferences";
@@ -48,20 +48,28 @@ export function start({
   followTheFragment();
   followPlaces();
 
-  // Background work waits until the browser is idle so first interaction stays instant.
-  const idle: (callback: () => void) => void =
-    "requestIdleCallback" in window
-      ? (callback) => window.requestIdleCallback(callback, { timeout: 2500 })
-      : (callback) => setTimeout(callback, 400);
-  idle(() => {
-    void useRelease.getState().check();
-    // Pre-warm current language/theme below-the-fold shots first, then the hero for instant theme/locale swaps.
-    const appearance = resolvedAppearance();
-    const otherAppearance = appearance === "dark" ? "light" : "dark";
-    const lang = locale === "en" ? "en" : "zh";
-    const otherLang = lang === "en" ? "zh" : "en";
-    warmBelowTheFold(lang, appearance);
-    void warmShot("home", lang, otherAppearance);
-    void warmShot("home", otherLang, appearance);
-  });
+  // Background work waits until the page has fully loaded and settled so it never adds to TBT.
+  const runBackground = () => {
+    const idle: (callback: () => void) => void =
+      "requestIdleCallback" in window
+        ? (callback) => window.requestIdleCallback(callback, { timeout: 4000 })
+        : (callback) => setTimeout(callback, 1000);
+    idle(() => {
+      void useRelease.getState().check();
+      const appearance = resolvedAppearance();
+      const otherAppearance = appearance === "dark" ? "light" : "dark";
+      const lang = locale === "en" ? "en" : "zh";
+      const otherLang = lang === "en" ? "zh" : "en";
+      const otherLocale: Locale = locale === "en" ? "zh-CN" : "en";
+      warmBelowTheFold(lang, appearance);
+      void warmShot("home", lang, otherAppearance);
+      void warmShot("home", otherLang, appearance);
+      void loadLocaleBundle(otherLocale);
+    });
+  };
+  if (document.readyState === "complete") {
+    setTimeout(runBackground, 1200);
+  } else {
+    window.addEventListener("load", () => setTimeout(runBackground, 1200), { once: true });
+  }
 }

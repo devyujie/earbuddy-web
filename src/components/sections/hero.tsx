@@ -58,7 +58,7 @@ export function Hero() {
           alt={t("home.shot.alt")}
           priority
           sizes={HERO_SHOT_SIZES}
-          className="shadow-[0_40px_90px_-40px_rgb(0_0_0/0.4)] ring-1 ring-separator sm:rounded-[1.75rem]"
+          className="shadow-[0_40px_90px_-40px_rgb(0_0_0/0.4)] ring-1 ring-separator sm:rounded-[0.875rem]"
         />
       </div>
     </section>

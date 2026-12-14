@@ -1,6 +1,7 @@
 import { ChevronUp, Volume2, Wifi } from "lucide-react";
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 
+import { BrandMark } from "@/components/icons/brand-mark";
 import { createIsland, whenReached } from "@/components/island";
 import { useI18n } from "@/i18n";
 import { renderInline } from "@/lib/markdown";
@@ -25,8 +26,8 @@ function TrayGlyph({
   charge: number;
   color: string;
 }) {
-  // The box the icons beside it have: a tray icon among tray icons, not a button among them.
-  const className = "size-4 transition-[fill] duration-300";
+  // No fill transition here so rapid slider dragging across the warning line stays locked at 60/120fps.
+  const className = "size-4";
 
   if (variant === "percent") {
     return (
@@ -88,11 +89,6 @@ function TrayGlyph({
 /**
  * The strip at the foot of a Windows 11 desktop: the running apps in the middle, the tray and the clock at the
  * right. EarBuddy's icon takes the taskbar's own colour, or warns in red under the line.
- *
- * On a page under 600 wide there is no room for the apps to stand in the middle with the tray clear of them at
- * their right, and none between 1024 and 1088 either, where the picture shares its row with the controls and is
- * at its narrowest. There the apps stand at the left, with one of them fewer, as the apps of a narrow taskbar
- * do (`strip-wide`, in the stylesheet, says where there is room).
  */
 function Taskbar({
   variant,
@@ -110,7 +106,7 @@ function Taskbar({
     <div
       data-taskbar={appearance}
       aria-hidden="true"
-      className="relative flex h-14 items-center bg-(--tb-bg) px-3.5 text-(--tb-ink) transition-colors duration-300"
+      className="relative flex h-14 items-center bg-(--tb-bg) px-3.5 text-(--tb-ink) transition-colors duration-200"
     >
       <ul className="absolute top-1/2 left-3.5 flex -translate-y-1/2 items-end gap-1.5 strip-wide:left-1/2 strip-wide:-translate-x-1/2">
         {[0, 1, 2].map((at) => (
@@ -125,7 +121,7 @@ function Taskbar({
             {at === 1 ? (
               <>
                 <span className="absolute inset-0 rounded-[7px] bg-(--tb-fill)" />
-                <img src="/mark.svg" width="26" height="26" alt="" className="relative" />
+                <BrandMark size={26} className="relative" />
                 <span className="absolute -bottom-[5px] left-1/2 h-1 w-4 -translate-x-1/2 rounded-full bg-(--tb-ink)" />
               </>
             ) : (
@@ -155,7 +151,7 @@ function Notification({ title, body }: { title: string; body: ReactNode }) {
   return (
     <div className="absolute right-3 bottom-[4.25rem] w-64 animate-toast rounded-xl border border-separator bg-cell p-3.5 shadow-[0_12px_32px_rgb(0_0_0/0.2)] max-sm:right-2 max-sm:w-[15.5rem]">
       <div className="flex items-center gap-2 text-[13px] font-semibold">
-        <img src="/mark.svg" width="18" height="18" alt="" />
+        <BrandMark size={18} />
         {title}
       </div>
       <p className="mt-1 text-[13px] leading-snug text-label-2">{body}</p>
@@ -163,10 +159,11 @@ function Notification({ title, body }: { title: string; body: ReactNode }) {
   );
 }
 
-const TrayControls = createIsland(loadTrayControls, (Controls) => <Controls />);
-
-/** The tray demonstration: the page's stand-in for the app, not a screenshot of it. */
-export function TrayDemo() {
+/**
+ * Isolated interactive preview stage: subscribes to demo state directly and uses CSS layout/paint
+ * containment so dragging the charge slider never invalidates layout or paint outside this box.
+ */
+function TrayStage() {
   const { t } = useI18n();
   const style = useDemo((state) => state.style);
   const charge = useDemo((state) => state.charge);
@@ -174,37 +171,52 @@ export function TrayDemo() {
   const below = charge < WARNING_LINE;
 
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-      {/* A picture to assistive technology: the controls beside it say the same things in words. */}
-      <figure
-        aria-label={t("tray.example")}
-        className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-separator bg-[radial-gradient(120%_110%_at_12%_0%,#a9ccff_0%,#6b9bf2_42%,#3053c4_100%)] shadow-[0_24px_60px_-24px_rgb(0_0_0/0.35)] sm:aspect-[16/10]"
-      >
-        <div className="absolute inset-x-0 bottom-0" aria-hidden="true">
-          {below && (
-            <Notification
-              title={t("tray.toast.title")}
-              body={t("tray.toast.body", { level: charge })}
-            />
-          )}
-          <Taskbar variant={style} charge={charge} appearance={taskbar} />
+    <figure
+      aria-label={t("tray.example")}
+      className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-separator bg-[radial-gradient(120%_110%_at_12%_0%,#a9ccff_0%,#6b9bf2_42%,#3053c4_100%)] shadow-[0_24px_60px_-24px_rgb(0_0_0/0.35)] [contain:layout_paint] sm:aspect-[16/10]"
+    >
+      <div className="absolute inset-x-0 bottom-0" aria-hidden="true">
+        {below && (
+          <Notification
+            title={t("tray.toast.title")}
+            body={t("tray.toast.body", { level: charge })}
+          />
+        )}
+        <Taskbar variant={style} charge={charge} appearance={taskbar} />
+      </div>
+    </figure>
+  );
+}
+
+/** Static feature copy under the stage: memoized so slider drags never re-render it. */
+const TrayFeatures = memo(function TrayFeatures() {
+  const { t } = useI18n();
+
+  return (
+    <dl className="grid gap-8 sm:grid-cols-3 lg:col-span-2">
+      {FEATURES.map((feature) => (
+        <div key={feature}>
+          <dt className="text-[17px] font-semibold tracking-[-0.01em]">
+            {t(`tray.feature.${feature}.title`)}
+          </dt>
+          <dd className="mt-1.5 text-[15px] leading-relaxed text-label-2">
+            {renderInline(t(`tray.feature.${feature}.text`))}
+          </dd>
         </div>
-      </figure>
+      ))}
+    </dl>
+  );
+});
 
+const TrayControls = createIsland(loadTrayControls, (Controls) => <Controls />);
+
+/** The tray demonstration: the page's stand-in for the app, not a screenshot of it. */
+export function TrayDemo() {
+  return (
+    <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+      <TrayStage />
       <TrayControls />
-
-      <dl className="grid gap-8 sm:grid-cols-3 lg:col-span-2">
-        {FEATURES.map((feature) => (
-          <div key={feature}>
-            <dt className="text-[17px] font-semibold tracking-[-0.01em]">
-              {t(`tray.feature.${feature}.title`)}
-            </dt>
-            <dd className="mt-1.5 text-[15px] leading-relaxed text-label-2">
-              {renderInline(t(`tray.feature.${feature}.text`))}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <TrayFeatures />
     </div>
   );
 }

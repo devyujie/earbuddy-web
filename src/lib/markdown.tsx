@@ -48,9 +48,13 @@ function renderRun(run: string, index: number): ReactNode {
   return run;
 }
 
+const tokenCache = new Map<string, readonly string[]>();
+
 export function renderInline(text: string): ReactNode[] {
-  return text
-    .split(INLINE)
-    .filter((part, index) => index % 2 === 0 || part !== "")
-    .map(renderRun);
+  let tokens = tokenCache.get(text);
+  if (!tokens) {
+    tokens = text.split(INLINE).filter((part, index) => index % 2 === 0 || part !== "");
+    tokenCache.set(text, tokens);
+  }
+  return tokens.map(renderRun);
 }

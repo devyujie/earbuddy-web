@@ -1,5 +1,5 @@
 import { Slider } from "@base-ui/react/slider";
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/i18n";
@@ -33,7 +33,7 @@ function ChargeSlider({
         <Slider.Track className="relative h-1.5 w-full rounded-full bg-fill before:absolute before:inset-y-[-6px] before:start-[20%] before:w-0.5 before:bg-label-3 before:content-['']">
           <Slider.Indicator
             className={cn(
-              "rounded-full transition-colors duration-300",
+              "rounded-full",
               charge < WARNING_LINE ? "bg-(--warn-deep) dark:bg-warn" : "bg-charge",
             )}
           />
@@ -48,11 +48,6 @@ function ChargeSlider({
   );
 }
 
-/**
- * One choice out of a few, as tabs: a track with the choices side by side, each as wide as the others, and
- * the one chosen lifted out of it in white (shadcn's Tabs, on Base UI, which moves between them with the
- * arrow keys as well as with a pointer).
- */
 function Choice<Value extends string>({
   label,
   value,
@@ -86,65 +81,83 @@ function Control({ label, children }: { label: ReactNode; children: ReactNode })
   );
 }
 
-/**
- * The demonstration's controls: the charge, the style of the icon, and the appearance of the taskbar.
- *
- * They are their own island, so Base UI's slider and tabs are fetched once the visitor reaches for the page,
- * and not with it. Until then the controls are what they look like, and beside them the picture already says
- * what each of them does.
- */
-export default function TrayControls() {
+/** Isolated charge slider: dragging updates only this fieldset and the 16x16 tray glyph. */
+const ChargeControl = memo(function ChargeControl() {
+  const { t } = useI18n();
+  const charge = useDemo((state) => state.charge);
+  const setCharge = useDemo((state) => state.setCharge);
+
+  return (
+    <fieldset>
+      <legend className="mb-2.5 flex w-full items-baseline justify-between text-sm font-medium">
+        <span className="text-label-2">{t("tray.charge")}</span>
+        <span className="text-[17px] text-label tabular-nums">
+          {charge}
+          <span className="text-label-2">%</span>
+        </span>
+      </legend>
+      <ChargeSlider charge={charge} onChange={setCharge} label={t("tray.charge")} />
+      <p className="mt-1.5 flex items-center justify-between gap-4 text-xs text-label-2">
+        <span>{t("tray.warningLine", { level: WARNING_LINE })}</span>
+        <span
+          aria-live="polite"
+          className={cn(
+            "inline-flex items-center gap-1.5 font-medium transition-opacity duration-200",
+            charge < WARNING_LINE ? "text-warn-text" : "opacity-0",
+          )}
+        >
+          <span className="size-1.5 rounded-full bg-warn-text" />
+          {t("tray.below")}
+        </span>
+      </p>
+    </fieldset>
+  );
+});
+
+const StyleControl = memo(function StyleControl() {
   const { t } = useI18n();
   const style = useDemo((state) => state.style);
-  const charge = useDemo((state) => state.charge);
-  const taskbar = useDemo((state) => state.taskbar);
   const setStyle = useDemo((state) => state.setStyle);
-  const setCharge = useDemo((state) => state.setCharge);
+
+  return (
+    <Control label={t("tray.style")}>
+      <Choice
+        label={t("tray.style")}
+        value={style}
+        onChange={setStyle}
+        options={STYLES.map((value) => ({ value, label: t(`tray.style.${value}`) }))}
+      />
+    </Control>
+  );
+});
+
+const TaskbarControl = memo(function TaskbarControl() {
+  const { t } = useI18n();
+  const taskbar = useDemo((state) => state.taskbar);
   const setTaskbar = useDemo((state) => state.setTaskbar);
 
   return (
+    <Control label={t("tray.taskbar")}>
+      <Choice
+        label={t("tray.taskbar")}
+        value={taskbar}
+        onChange={setTaskbar}
+        options={APPEARANCES.map((value) => ({ value, label: t(`tray.taskbar.${value}`) }))}
+      />
+    </Control>
+  );
+});
+
+/**
+ * The demonstration's controls: split into three memoized subscribers so dragging the charge slider
+ * never re-renders the Tabs controls below it.
+ */
+export default function TrayControls() {
+  return (
     <div className="flex flex-col gap-7">
-      <fieldset>
-        <legend className="mb-2.5 flex w-full items-baseline justify-between text-sm font-medium">
-          <span className="text-label-2">{t("tray.charge")}</span>
-          <span className="text-[17px] text-label tabular-nums">
-            {charge}
-            <span className="text-label-2">%</span>
-          </span>
-        </legend>
-        <ChargeSlider charge={charge} onChange={setCharge} label={t("tray.charge")} />
-        <p className="mt-1.5 flex items-center justify-between gap-4 text-xs text-label-2">
-          <span>{t("tray.warningLine", { level: WARNING_LINE })}</span>
-          <span
-            aria-live="polite"
-            className={cn(
-              "inline-flex items-center gap-1.5 font-medium transition-opacity duration-300",
-              charge < WARNING_LINE ? "text-warn-text" : "opacity-0",
-            )}
-          >
-            <span className="size-1.5 rounded-full bg-warn-text" />
-            {t("tray.below")}
-          </span>
-        </p>
-      </fieldset>
-
-      <Control label={t("tray.style")}>
-        <Choice
-          label={t("tray.style")}
-          value={style}
-          onChange={setStyle}
-          options={STYLES.map((value) => ({ value, label: t(`tray.style.${value}`) }))}
-        />
-      </Control>
-
-      <Control label={t("tray.taskbar")}>
-        <Choice
-          label={t("tray.taskbar")}
-          value={taskbar}
-          onChange={setTaskbar}
-          options={APPEARANCES.map((value) => ({ value, label: t(`tray.taskbar.${value}`) }))}
-        />
-      </Control>
+      <ChargeControl />
+      <StyleControl />
+      <TaskbarControl />
     </div>
   );
 }

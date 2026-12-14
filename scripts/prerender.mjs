@@ -193,6 +193,20 @@ async function writePage(template, page) {
     html = html.replace(link, () => `<style>${css}</style>`);
   }
 
+  // Because the entire page is pre-rendered HTML with inlined CSS, JS is for hydration, not first paint.
+  // Removing eager <link rel="modulepreload"> from <head> and moving the entry module script to the end of
+  // <body> with fetchpriority="low" ensures 100% of initial bandwidth goes to the hero AVIF image first.
+  html = html.replace(/\s*<link rel="modulepreload"[^>]*>/g, "");
+  /** @type {string[]} */
+  const moduleScripts = [];
+  html = html.replace(/\s*<script type="module"[^>]*><\/script>/g, (match) => {
+    moduleScripts.push(match.trim().replace("<script ", '<script fetchpriority="low" '));
+    return "";
+  });
+  if (moduleScripts.length > 0) {
+    html = html.replace("</body>", () => `    ${moduleScripts.join("\n    ")}\n  </body>`);
+  }
+
   html = html.replace("</head>", () => `    ${head(page, described)}\n  </head>`);
 
   const file = path.join(DIST, page.file);

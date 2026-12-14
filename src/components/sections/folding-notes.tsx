@@ -103,8 +103,10 @@ function entriesOf({ html, count, items }: GroupOfNotes): ReactNode[] {
   return taken.map((entry, at) => <li key={at} dangerouslySetInnerHTML={{ __html: entry }} />);
 }
 
-/** How many frames the button has to have stayed put, after the last one it moved in, for the page to stop following it. */
-const STILL = 12;
+/** Maximum duration (ms) to compensate scroll during the 220ms collapse transition — guarantees termination. */
+const FOLD_MAX_MS = 280;
+/** How many consecutive still frames end the compensation early. */
+const STILL = 6;
 /** The visitor taking the page back: the folding goes on, but from there the page is theirs to move. */
 const TAKEOVER = ["wheel", "touchstart", "keydown"] as const;
 
@@ -119,38 +121,57 @@ function Group({ title, chip, group }: { title: string; chip: string; group: Gro
   const rest = entries.length - SHOWN;
 
   /**
-   * Folds the rest away, with the button staying where it is on the screen.
-   *
-   * The height that leaves the page is all above the button. Left alone, the page would then be somewhere else
-   * under the visitor — or, near the end of the page, would stop short and leave the button far above. So for as
-   * long as the folding goes on, the page is moved back by as much as the button has moved; and no further once
-   * the visitor moves it themselves.
+   * Folds the rest away while keeping the button steady on screen, with strict bounds so mobile scroll
+   * clamping or subpixel DPR rounding can never cause an infinite oscillation loop.
    */
   function fold(): void {
     const was = button.current?.getBoundingClientRect().top;
     setOpen(false);
     if (was === undefined) return;
 
+    const deadline = performance.now() + FOLD_MAX_MS;
     let still = 0;
-    const stop = () => {
-      still = STILL;
+    let stopped = false;
+    let frame = 0;
+    const cleanup = () => {
+      if (stopped) return;
+      stopped = true;
+      cancelAnimationFrame(frame);
+      for (const signal of TAKEOVER) window.removeEventListener(signal, cleanup, true);
     };
     for (const signal of TAKEOVER) {
-      window.addEventListener(signal, stop, { capture: true, passive: true });
+      window.addEventListener(signal, cleanup, { capture: true, passive: true });
     }
-    const follow = (): void => {
-      const is = button.current?.getBoundingClientRect().top;
-      if (is !== undefined) {
-        window.scrollBy({ top: is - was, behavior: "instant" });
-        still = Math.abs(is - was) > 0.5 ? 0 : still + 1;
-      }
-      if (still < STILL) {
-        requestAnimationFrame(follow);
+    const follow = (now: number): void => {
+      if (stopped || now >= deadline) {
+        cleanup();
         return;
       }
-      for (const signal of TAKEOVER) window.removeEventListener(signal, stop, true);
+      const is = button.current?.getBoundingClientRect().top;
+      if (is !== undefined) {
+        const delta = is - was;
+        // Collapsing above the button only ever pulls it upward (delta < 0). Ignore tiny subpixel noise
+        // and stop immediately if the browser clamps scrollY (e.g. at the bottom/top of mobile viewports).
+        if (delta < -1) {
+          const beforeY = window.scrollY;
+          window.scrollBy({ top: delta, behavior: "instant" });
+          const moved = Math.abs(window.scrollY - beforeY);
+          if (moved < 0.5) {
+            cleanup();
+            return;
+          }
+          still = 0;
+        } else {
+          still += 1;
+        }
+      }
+      if (still < STILL) {
+        frame = requestAnimationFrame(follow);
+      } else {
+        cleanup();
+      }
     };
-    requestAnimationFrame(follow);
+    frame = requestAnimationFrame(follow);
   }
 
   return (

@@ -24,24 +24,26 @@ const goalFor = (element: HTMLElement | null): number =>
 const motion = (): ScrollBehavior =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
-/** How long a move takes in milliseconds: longer for a longer way, within bounds. @param way in pixels */
-const durationOf = (way: number) => Math.min(900, Math.max(350, 220 + Math.abs(way) * 0.16));
-/** The last of the way is covered ever more slowly, as things that arrive do. @param part 0 to 1 */
-const ease = (part: number) => 1 - (1 - part) ** 3;
+/** Snappy anchor scroll duration (140–240ms) so top-bar section jumps feel crisp and immediate. @param way in pixels */
+const durationOf = (way: number) => Math.min(240, Math.max(140, 120 + Math.abs(way) * 0.04));
+/** Fast ease-out curve that arrives swiftly and settles cleanly. @param part 0 to 1 */
+const ease = (part: number) => 1 - (1 - part) ** 4;
 
 /** The move being made, if one is. */
 let moving: number | null = null;
 /** What ends a move: the visitor takes over the page, or another move begins. */
 const TAKEOVER = ["wheel", "touchstart", "keydown", "mousedown"] as const;
 
-function endMove(): void {
+export function cancelMove(): void {
   if (moving !== null) cancelAnimationFrame(moving);
   moving = null;
-  for (const signal of TAKEOVER) window.removeEventListener(signal, endMove, true);
+  for (const signal of TAKEOVER) window.removeEventListener(signal, cancelMove, true);
 }
 
+const endMove = cancelMove;
+
 /** How long the holds are, in milliseconds: by whether the page was only moved in, or has just been drawn. */
-const HOLD = { moved: 500, arrived: 1800 } as const;
+const HOLD = { moved: 250, arrived: 1200 } as const;
 /** The shortest time between two looks: to hold, not to chase. */
 const BETWEEN_LOOKS = 50;
 
@@ -79,7 +81,14 @@ function begin(): void {
  * the bar. The address is left as it is.
  */
 export function goTo(place: string, behavior: ScrollBehavior = motion()): void {
-  const element = place === "top" ? null : document.getElementById(place);
+  // Returning to top (logo click) matches the BackToTop button: instant 1-frame jump.
+  if (place === "top") {
+    cancelMove();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
+
+  const element = document.getElementById(place);
   begin();
 
   if (behavior !== "smooth") {
