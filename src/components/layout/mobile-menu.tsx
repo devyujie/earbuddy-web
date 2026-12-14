@@ -9,8 +9,12 @@ import { cn } from "@/lib/utils";
 
 export interface NavLink {
   id: string;
-  /** Where it leads: to a section of the one page, by way of that page where it is not open. */
+  /** Where it leads: to a section of the opening page. */
   href: string;
+  /** Where in the page that is open it goes, when it goes no further than this page (src/lib/place.ts). */
+  place?: string;
+  /** Whether this is the section being read. */
+  reading?: boolean;
   label: string;
 }
 
@@ -22,6 +26,8 @@ export interface MobileMenuProps {
 
 const ITEM =
   "flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 text-[17px] font-medium text-label outline-none transition-colors duration-150 hover:bg-fill-2 focus-visible:ring-3 focus-visible:ring-ring/50";
+/** The one being read: lifted out of the sheet, as the bar's is lifted out of its row. */
+const BEING_READ = "bg-fill-2 font-semibold";
 
 /**
  * The bar's links, folded behind one button on a phone.
@@ -74,7 +80,13 @@ export default function MobileMenu({ links, className }: MobileMenuProps) {
           <ul className="flex flex-col gap-0.5">
             {links.map((link) => (
               <li key={link.id}>
-                <a href={link.href} className={ITEM} onClick={() => dialogRef.current?.close()}>
+                <a
+                  href={link.href}
+                  data-place={link.place}
+                  aria-current={link.reading ? "location" : undefined}
+                  className={cn(ITEM, link.reading && BEING_READ)}
+                  onClick={() => dialogRef.current?.close()}
+                >
                   {link.label}
                 </a>
               </li>

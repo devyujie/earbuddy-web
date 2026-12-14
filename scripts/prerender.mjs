@@ -3,9 +3,13 @@
  * Writes each page's HTML.
  *
  * `vite build` makes the bundle and leaves an empty page per entry. This runs the site once per page, with the
- * server build from `vite build --ssr`, and puts what it drew into that page: the part the browser hydrates
- * inside `#root`, then the changelog and the footer after it as plain HTML. A visitor therefore gets the whole
- * page in one file, which is also what a search engine reads and what a browser shows with scripts off.
+ * server build from `vite build --ssr`, and puts what it drew into that page: the part the browser takes over
+ * inside `#root`, then what follows it as plain HTML that no script ever takes over. A visitor therefore gets
+ * the whole page in one file, which is also what a search engine reads and what a browser shows with scripts
+ * off.
+ *
+ * There are three pages: the opening page in each language, and the page that matches no address. The last is
+ * written into an opening page's template, with a title and a description of its own.
  *
  * It dresses each <head> as well: the stylesheet goes inside the page so that nothing blocks the first paint,
  * and where the site's address is known, the page says where it is and the two languages point at each other.
@@ -13,17 +17,18 @@
  * Usage, after the two builds (see "build:site" in package.json):   node scripts/prerender.mjs
  */
 
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { drawPage } from "./lib/draw-page.mjs";
+import { drawPage, namePage } from "./lib/draw-page.mjs";
 
 /** @typedef {import("../src/i18n/index.tsx").Locale} Locale */
+/** @typedef {import("../src/entry.server.tsx").PageKind} PageKind */
 /**
- * A page: the file it is written to, the empty page it is written into, the address it stands for and its
- * language. The not-found page is drawn at an address that matches nothing.
- * @typedef {{ file: string, template: string, path: string, locale: Locale, notFound?: boolean }} Page
+ * A page: the file it is written to, the empty page it is written into, the address it stands for — whole, as
+ * the browser shows it — and its language. The page that matches nothing is drawn at an address that is nothing.
+ * @typedef {{ file: string, template: string, kind: PageKind, path: string, locale: Locale }} Page
  */
 /** @typedef {ReturnType<typeof import("../src/entry.server.tsx").describePage>} Described */
 
@@ -32,24 +37,24 @@ const DIST = path.join(ROOT, "dist");
 
 /** @type {Page[]} */
 const PAGES = [
-  { file: "index.html", template: "index.html", path: "/", locale: "zh-CN" },
-  { file: "en.html", template: "en.html", path: "/en", locale: "en" },
+  { file: "index.html", template: "index.html", kind: "home", path: "/", locale: "zh-CN" },
+  { file: "en.html", template: "en.html", kind: "home", path: "/en", locale: "en" },
   {
     file: "404.html",
     template: "index.html",
+    kind: "not-found",
     path: "/a-page-that-does-not-exist",
     locale: "zh-CN",
-    notFound: true,
   },
 ];
 
-/** Each language by its code: how it names itself to a search engine, and where its page is on any address. */
-const LANGUAGES = {
-  "zh-CN": { hreflang: "zh-Hans", path: "/" },
-  en: { hreflang: "en", path: "/en" },
-};
-/** The page a search engine sends a visitor whose languages are none of these: the English one. */
-const DEFAULT_PATH = "/en";
+/** How each language names itself to a search engine. */
+const HREFLANG = { "zh-CN": "zh-Hans", en: "en" };
+
+/** Where the opening page is in each language. @type {Record<Locale, string>} */
+const HOME = { "zh-CN": "/", en: "/en" };
+/** The page a search engine sends a visitor whose languages are neither of these: the English one. */
+const DEFAULT_LANGUAGE = "en";
 
 /**
  * The address the site is served at, without a trailing slash, or "" where it is not known.
@@ -88,39 +93,55 @@ const jsonForScript = (value) => JSON.stringify(value).replaceAll("<", "\\u003c"
 /** A page's address on the site: by the site's address where it is known, and from the root where it is not. @param {string} pathname */
 const address = (pathname) => `${ORIGIN}${pathname}`;
 
-const { renderPage, renderTail, describePage } = await import(
+/** The opening page's places, as language and address, with the language named for what follows. */
+const copiesOfHome = () => /** @type {[Locale, string][]} */ (Object.entries(HOME));
+
+const { renderPage, renderAfter, describePage } = await import(
   pathToFileURL(path.join(ROOT, ".ssr", "entry.server.js")).href
 );
 
 /**
- * The extras of a page's <head>, from what the page says about itself: what a link preview shows, and what
- * the page is to a search engine.
- *
- * A search engine follows no link that is not whole. So only where the site's address is known does the page
- * say where it is, and the two languages name each other.
+ * The links that say where the opening page is and which languages it comes in: the page in each language, and
+ * the one that stands for every other language. Whole addresses only, for a search engine follows none other,
+ * and only where the site's address is known at all.
+ * @param {Locale} locale
+ */
+function places(locale) {
+  if (!ORIGIN) return [];
+  return [
+    tag("link", { rel: "canonical", href: address(HOME[locale]) }),
+    ...copiesOfHome().map(([language, pathname]) =>
+      tag("link", { rel: "alternate", hreflang: HREFLANG[language], href: address(pathname) }),
+    ),
+    tag("link", {
+      rel: "alternate",
+      hreflang: "x-default",
+      href: address(HOME[DEFAULT_LANGUAGE]),
+    }),
+  ];
+}
+
+/**
+ * The extras of a page's <head>, from what the page says about itself: what a link preview shows, and what the
+ * page is to a search engine.
  *
  * @param {Page} page
  * @param {Described} described
  */
 function head(page, described) {
   // The page that matches nothing asks not to be listed, and asks for nothing else.
-  if (page.notFound) return tag("meta", { name: "robots", content: "noindex" });
+  if (page.kind === "not-found") return tag("meta", { name: "robots", content: "noindex" });
 
-  const here = address(LANGUAGES[page.locale].path);
   return [
+    ...places(page.locale),
+    tag("meta", { property: "og:type", content: "website" }),
+    tag("meta", { property: "og:site_name", content: described.siteName }),
+    tag("meta", { property: "og:locale", content: described.ogLocale }),
+    tag("meta", { property: "og:title", content: described.title }),
+    tag("meta", { property: "og:description", content: described.description }),
     ...(ORIGIN
       ? [
-          tag("link", { rel: "canonical", href: here }),
-          // The two languages name each other and themselves, and name the one that stands for all the others.
-          ...Object.values(LANGUAGES).map((language) =>
-            tag("link", {
-              rel: "alternate",
-              hreflang: language.hreflang,
-              href: address(language.path),
-            }),
-          ),
-          tag("link", { rel: "alternate", hreflang: "x-default", href: address(DEFAULT_PATH) }),
-          tag("meta", { property: "og:url", content: here }),
+          tag("meta", { property: "og:url", content: address(HOME[page.locale]) }),
           tag("meta", { property: "og:image", content: `${ORIGIN}/og.png` }),
           tag("meta", { property: "og:image:width", content: 1200 }),
           tag("meta", { property: "og:image:height", content: 630 }),
@@ -128,19 +149,14 @@ function head(page, described) {
           tag("meta", { name: "twitter:card", content: "summary_large_image" }),
         ]
       : []),
-    tag("meta", { property: "og:type", content: "website" }),
-    tag("meta", { property: "og:site_name", content: described.siteName }),
-    tag("meta", { property: "og:locale", content: described.ogLocale }),
-    tag("meta", { property: "og:title", content: described.title }),
-    tag("meta", { property: "og:description", content: described.description }),
     // What the app is, in the form the listings that show rich results read.
     `<script type="application/ld+json">${jsonForScript({
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       applicationCategory: "UtilitiesApplication",
-      inLanguage: LANGUAGES[page.locale].hreflang,
+      inLanguage: HREFLANG[page.locale],
       ...described.application,
-      ...(ORIGIN ? { url: here } : {}),
+      ...(ORIGIN ? { url: address(HOME[page.locale]) } : {}),
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     })}</script>`,
   ].join("\n    ");
@@ -151,25 +167,18 @@ function head(page, described) {
  * @param {Page} page
  */
 async function writePage(template, page) {
-  const described = describePage(page.locale);
+  const described = describePage(page.locale, page.kind);
   // The page, put together as the dev server puts it together too (lib/draw-page.mjs).
   let html = drawPage({
     template,
-    page: page.notFound ? "not-found" : "home",
+    page: page.kind,
     root: renderPage({ locale: page.locale, path: page.path }),
-    tail: page.notFound ? "" : renderTail({ locale: page.locale }),
+    tail: renderAfter({ locale: page.locale, kind: page.kind }),
   });
 
-  if (page.notFound) {
-    // The page is written into the Chinese home page's shell, which says of itself what the home page is.
-    html = html
-      .replace(
-        /<title>[^<]*<\/title>/,
-        () => `<title>${escapeHtml(`${described.notFound.title} · ${described.siteName}`)}</title>`,
-      )
-      .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/, () =>
-        tag("meta", { name: "description", content: described.notFound.text }),
-      );
+  if (page.kind !== "home") {
+    // The page is written into an opening page's shell, which says of itself what that page is.
+    html = namePage(html, described);
   }
 
   // One file, and no request that holds up the first paint: the stylesheet goes inside the page.
@@ -182,9 +191,11 @@ async function writePage(template, page) {
 
   html = html.replace("</head>", () => `    ${head(page, described)}\n  </head>`);
 
-  await writeFile(path.join(DIST, page.file), html);
+  const file = path.join(DIST, page.file);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, html);
   console.log(
-    `[prerender] ${page.file.padEnd(10)} ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB of HTML`,
+    `[prerender] ${page.file.padEnd(20)} ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB of HTML`,
   );
 }
 
@@ -213,16 +224,16 @@ if (!ORIGIN) {
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
       '        xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-      // One entry per language, each naming all the languages the page comes in.
-      ...Object.values(LANGUAGES).map((language) =>
+      // The opening page in each language, each naming all the languages it comes in.
+      ...copiesOfHome().map(([, pathname]) =>
         [
           "  <url>",
-          `    <loc>${address(language.path)}</loc>`,
-          ...Object.values(LANGUAGES).map(
-            (other) =>
-              `    <xhtml:link rel="alternate" hreflang="${other.hreflang}" href="${address(other.path)}"/>`,
+          `    <loc>${address(pathname)}</loc>`,
+          ...copiesOfHome().map(
+            ([other, otherPath]) =>
+              `    <xhtml:link rel="alternate" hreflang="${HREFLANG[other]}" href="${address(otherPath)}"/>`,
           ),
-          `    <xhtml:link rel="alternate" hreflang="x-default" href="${address(DEFAULT_PATH)}"/>`,
+          `    <xhtml:link rel="alternate" hreflang="x-default" href="${address(HOME[DEFAULT_LANGUAGE])}"/>`,
           "  </url>",
         ].join("\n"),
       ),

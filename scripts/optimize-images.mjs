@@ -2,15 +2,18 @@
 /**
  * Brings the app's screenshots into the site, in the shape the web wants them.
  *
- * The sources are the promo shots the app repository keeps in `assets/promo/` on its default branch: each page
- * in several languages and in a light and a dark appearance, put there again by the app's own work whenever
- * the app changes. This takes the pages the site shows — home, devices and settings, in Chinese and English, in
- * both appearances — and writes each as AVIF and as WebP at three widths, for a `<picture srcset>`. The PNGs
- * themselves are never shipped: the same picture is about a fifth of the weight in AVIF.
+ * The sources are the promo shots the app repository keeps in `assets/promo/`: each page in several languages
+ * and in a light and a dark appearance, put there again by the app's own work whenever the app changes. This
+ * takes the pages the site shows — home, devices and settings, in Chinese and English, in both appearances — and
+ * writes each as AVIF and as WebP at three widths, for a `<picture srcset>`. The PNGs themselves are never
+ * shipped: the same picture is about a fifth of the weight in AVIF.
+ *
+ * They are read where the app has released them, never from its development branch (see below, where `ref` is).
  *
  *   node scripts/optimize-images.mjs                      bring over the shots whose source has changed
  *   node scripts/optimize-images.mjs --check              exit 1 if any source has changed; write nothing
- *   node scripts/optimize-images.mjs --tag v1.2.1         read from a release tag instead of the branch
+ *   node scripts/optimize-images.mjs --tag v1.2.1         read from another release, by its tag
+ *   node scripts/optimize-images.mjs --branch main        read from the branch as it stands
  *   node scripts/optimize-images.mjs --from ../earbuddy   read a checkout on disk instead of the network
  *   node scripts/optimize-images.mjs --force              encode again even where nothing has changed
  *
@@ -140,12 +143,19 @@ async function digestsOnApp(origin) {
 async function main() {
   const feed = JSON.parse(await readFile(path.join(ROOT, "src", "data", "releases.json"), "utf8"));
   const from = option("from");
-  /** Where the shots come from: the app's default branch, where its own work keeps them current. @type {Origin} */
+  /**
+   * Where the shots come from: the release the download button offers, read at its tag. The app's releases are
+   * made from `main`, which changes only as a release does, so the tag is `main` as it stood at the release:
+   * what was released, and nothing that was not. (Read from the branch itself, the shots would be the next
+   * version's for the few minutes between its landing on `main` and its Release publishing the download.)
+   * `--tag` names another release, `--branch` the branch as it stands.
+   * @type {Origin}
+   */
   const origin = {
     from: typeof from === "string" ? from : undefined,
     owner: feed.source.owner,
     repo: feed.source.repo,
-    ref: option("tag") ?? feed.source.branch,
+    ref: option("tag") ?? option("branch") ?? feed.latest.tag,
   };
   const force = args.includes("--force");
   const check = args.includes("--check");

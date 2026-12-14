@@ -204,6 +204,8 @@
   --frosted-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
   --button-body: #1d1d1f;
   --button-ink: #ffffff;
+  --scrollbar: rgb(60 60 67 / 0.26);
+  --scrollbar-hover: rgb(60 60 67 / 0.42);
 
   --ring-track: #e8e8ed;
   --taskbar-light: #f3f3f3;
@@ -257,6 +259,8 @@
     --frosted-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.4);
     --button-body: #f5f5f7;
     --button-ink: #1d1d1f;
+    --scrollbar: rgb(235 235 245 / 0.26);
+    --scrollbar-hover: rgb(235 235 245 / 0.42);
 
     --ring-track: #3a3a3d;
   }
@@ -306,6 +310,8 @@
   --frosted-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.4);
   --button-body: #f5f5f7;
   --button-ink: #1d1d1f;
+  --scrollbar: rgb(235 235 245 / 0.26);
+  --scrollbar-hover: rgb(235 235 245 / 0.42);
 
   --ring-track: #3a3a3d;
 }
@@ -353,6 +359,8 @@
   --frosted-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
   --button-body: #1d1d1f;
   --button-ink: #ffffff;
+  --scrollbar: rgb(60 60 67 / 0.26);
+  --scrollbar-hover: rgb(60 60 67 / 0.42);
 
   --ring-track: #e8e8ed;
 }
@@ -376,15 +384,42 @@
 
   html {
     -webkit-text-size-adjust: 100%;
-    /* Numbered anchors land below the floating bar. */
-    scroll-padding-top: 5rem;
+    /* An anchor of the page lands with the bar above it and a little air. */
+    scroll-padding-top: 4rem;
     /* System fonts on Windows follow the page's language for Chinese: this names the fonts outright. */
     font-family: var(--font-sans);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  /*
+   * The bar of the page itself: narrow, light, and with no arrows at its ends, transparent over the page.
+   *
+   * The browsers that take the rules below (Chrome, Edge, Safari) drop the arrows only through them, and read
+   * them only while the two standard properties are left alone — so those are set for the others alone, further
+   * down. In a browser that draws its bars over the page and hides them when it is still, none of this is seen.
+   */
+  html::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  html::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  html::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--scrollbar);
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-hover);
+  }
+  html::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  @supports not selector(::-webkit-scrollbar) {
     html {
-      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar) transparent;
     }
   }
 
@@ -399,6 +434,58 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
+  }
+
+  /*
+   * Held for its place. A page that has a place to come back to — the one after a change of language — is kept
+   * from its first frame on by index.html, and let go by its script once it is where the page before it was
+   * (src/app/start.tsx). What is seen is the page arriving there as a fade, and never a move to it. While it is
+   * kept, what is on the page is #switching, which says that the page is coming.
+   */
+  #root,
+  #root ~ * {
+    transition: opacity 200ms ease-out;
+  }
+  html.held #root,
+  html.held #root ~ * {
+    opacity: 0;
+    visibility: hidden;
+  }
+  #switching {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    place-content: center;
+    justify-items: center;
+    gap: 0.875rem;
+    color: var(--label-2);
+    font-size: var(--text-body);
+    pointer-events: none;
+  }
+  html.held #switching {
+    display: grid;
+    animation: arriving 180ms ease-out both;
+  }
+  @keyframes arriving {
+    from {
+      opacity: 0;
+    }
+  }
+  /* The ring: a track that is not there, and a stroke going round it. */
+  #switching::before {
+    content: "";
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 2px solid var(--fill);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: turning 0.8s linear infinite;
+  }
+  @keyframes turning {
+    to {
+      transform: rotate(1turn);
+    }
   }
 
   h1,
@@ -446,10 +533,6 @@
   ::selection {
     background: var(--accent-fill);
     color: #ffffff;
-  }
-
-  [id] {
-    scroll-margin-top: 5rem;
   }
 
   kbd {
@@ -817,6 +900,28 @@
     font-weight: 600;
     letter-spacing: -0.015em;
   }
+
+  /*
+   * The rest of a kind of change: Base UI's collapsible (ui/collapsible.tsx). It unfolds from nothing to its own
+   * height, which Base UI measures and names for the transition, and folds back the same way.
+   */
+  .fold {
+    overflow: hidden;
+    height: var(--collapsible-panel-height);
+    transition: height 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .fold[data-starting-style],
+  .fold[data-ending-style] {
+    height: 0;
+  }
+  /* Without scripts nothing unfolds, so nothing is folded: every entry is on the page, and there is no button. */
+  html:not(.js) .fold[hidden] {
+    display: block;
+    content-visibility: visible;
+  }
+  html:not(.js) [data-slot="collapsible-trigger"] {
+    display: none;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -887,22 +992,22 @@ footer {
   content-visibility: auto;
 }
 #features {
-  contain-intrinsic-size: auto 62rem;
+  contain-intrinsic-size: auto 64rem;
 }
 #screens {
-  contain-intrinsic-size: auto 140rem;
+  contain-intrinsic-size: auto 134rem;
 }
 #download {
-  contain-intrinsic-size: auto 52rem;
+  contain-intrinsic-size: auto 60rem;
 }
 #changelog {
-  contain-intrinsic-size: auto 56rem;
+  contain-intrinsic-size: auto 98rem;
 }
 [aria-labelledby="values-title"] {
-  contain-intrinsic-size: auto 46rem;
+  contain-intrinsic-size: auto 58rem;
 }
 [aria-labelledby="faq-title"] {
-  contain-intrinsic-size: auto 52rem;
+  contain-intrinsic-size: auto 63rem;
 }
 footer {
   contain-intrinsic-size: auto 24rem;

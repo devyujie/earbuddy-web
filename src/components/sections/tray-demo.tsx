@@ -25,7 +25,8 @@ function TrayGlyph({
   charge: number;
   color: string;
 }) {
-  const className = "size-[1.6em] transition-[fill] duration-300";
+  // The box the icons beside it have: a tray icon among tray icons, not a button among them.
+  const className = "size-4 transition-[fill] duration-300";
 
   if (variant === "percent") {
     return (

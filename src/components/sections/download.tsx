@@ -7,11 +7,11 @@ import { useI18n } from "@/i18n";
 import { formatDate, formatBytes } from "@/lib/format";
 import { useRelease } from "@/stores/release";
 
-/** One line of what is worth knowing: its name on the left, and what it is on the right. */
+/** One line of what is worth knowing: its name above what it is on a phone, and beside it with more room. */
 function Detail({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-8 sm:px-6">
-      <dt className="w-16 shrink-0 text-sm font-medium text-white/90">{name}</dt>
+    <div className="flex flex-col gap-2 px-5 py-6 sm:flex-row sm:items-baseline sm:gap-8 sm:px-8 sm:py-5">
+      <dt className="text-sm font-medium text-white/90 sm:w-24 sm:shrink-0">{name}</dt>
       <dd className="min-w-0 text-[15px] leading-relaxed text-white">{children}</dd>
     </div>
   );
@@ -66,8 +66,11 @@ export function DownloadSection() {
                     href={portable.url}
                   >
                     {portable.name}
-                  </a>
-                  <span className="text-white/90"> · {t("download.portableHint")}</span>
+                  </a>{" "}
+                  {/* Kept whole: on a narrow page it goes under the name, not broken in the middle. */}
+                  <span className="whitespace-nowrap text-white/90">
+                    · {t("download.portableHint")}
+                  </span>
                 </>
               ) : (
                 <span className="text-white/90">{t("download.portableHint")}</span>

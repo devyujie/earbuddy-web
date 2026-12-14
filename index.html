@@ -15,8 +15,9 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
     <script>
       // Runs before anything is painted. It does what cannot wait for the page's script: it marks the page as
-      // scripted, puts a saved appearance on <html> so the first frame is already in it, and sends a visitor
-      // who chose English to the English page when they open the bare address.
+      // scripted, puts a saved appearance on <html> so the first frame is already in it, holds the page back
+      // until it is where a change of language left it, and sends a visitor who chose English to the English
+      // page when they open the bare address.
       (function (root, where) {
         root.className += " js";
         try {
@@ -28,12 +29,30 @@
           }
           if (where.pathname === "/" && saved.locale === "en")
             where.replace("/en" + where.search + where.hash);
+          // Where the page in the other language was left is kept for this one (src/lib/place.ts). Until the
+          // page's script has brought it there, nothing of it is shown, so that no move is seen (src/app/
+          // start.tsx lets it go). Should the script not come, the page is let go by itself rather than never.
+          var kept = JSON.parse(sessionStorage.getItem("eb-place") || "null");
+          if (kept) {
+            if (kept.for === where.pathname) {
+              root.classList.add("held");
+              setTimeout(function () {
+                root.classList.remove("held");
+              }, 3000);
+            } else {
+              sessionStorage.removeItem("eb-place");
+            }
+          }
         } catch (error) {}
       })(document.documentElement, location);
     </script>
     <script type="module" src="/src/entries/zh.tsx"></script>
   </head>
   <body>
+    <!-- On the page only while it is held (the script above): the page in the other language is coming. -->
+    <div id="switching" role="status">
+      <p>正在切换语言，请稍候。</p>
+    </div>
     <div id="root"></div>
   </body>
 </html>

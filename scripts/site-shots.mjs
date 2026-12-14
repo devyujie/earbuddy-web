@@ -41,11 +41,16 @@ const TYPES = {
   ".xml": "application/xml",
 };
 
-/** Pages that are served without the end of their name, as a host that cleans names serves them. */
-const PAGES = new Map([
-  ["/", "index.html"],
-  ["/en", "en.html"],
-]);
+/**
+ * The file a host that cleans names answers an address with: the root is the opening page, a file is itself,
+ * and any other page is its name with `.html` put back (`/en` is `en.html`).
+ */
+const fileAt = (/** @type {string} */ pathname) =>
+  pathname === "/"
+    ? "index.html"
+    : path.extname(pathname)
+      ? pathname.replace(/^\/+/, "")
+      : `${pathname.replace(/^\/+/, "")}.html`;
 
 /** What is in `dist/`, as a static host serves it. @returns {Promise<{ server: import("node:http").Server; url: string }>} */
 const serveDist = () =>
@@ -53,10 +58,7 @@ const serveDist = () =>
     const server = createServer(async (request, response) => {
       const pathname = decodeURIComponent((request.url ?? "/").split("?")[0] ?? "/");
       try {
-        const file = path.join(
-          DIST,
-          PAGES.get(pathname) ?? (pathname.replace(/^\/+/, "") || "index.html"),
-        );
+        const file = path.join(DIST, fileAt(pathname));
         const body = await readFile(file);
         response.writeHead(200, {
           "Content-Type":

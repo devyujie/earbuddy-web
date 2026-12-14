@@ -1,20 +1,23 @@
 import { BASENAMES, LOCALE_NAMES, useI18n, type Locale } from "@/i18n";
-import { useAddressHash, useAtHome } from "@/lib/use-address";
+import { useAtHome } from "@/lib/use-address";
 import { cn } from "@/lib/utils";
 
 /** In the bar, where room is short, a language is two letters; screen readers hear it in full. */
 const SHORT_NAMES: Record<Locale, string> = { "zh-CN": "中", en: "EN" };
 const ORDER: readonly Locale[] = ["zh-CN", "en"];
 
+/** The opening page in a language: `/` or `/en`. */
+const inLanguage = (code: Locale) => BASENAMES[code] || "/";
+
 /**
  * Chinese at `/`, English at `/en`. The language in use is marked, and the other one is a link to this same
  * page in that language, so switching costs one click and works before any script runs.
+ *
+ * The switch is made in place. Where this page is — its section, its place in a long page — is kept for the
+ * page that comes (src/lib/place.ts), and the address names that page in the other language and nothing more.
  */
 export function LanguageSwitch({ className }: { className?: string }) {
   const { locale, t } = useI18n();
-  const hash = useAddressHash();
-  // The site is one page: wherever this is not that page, switching leads to the opening page in the other
-  // language rather than to the same dead end twice.
   const atHome = useAtHome();
 
   return (
@@ -40,7 +43,8 @@ export function LanguageSwitch({ className }: { className?: string }) {
           ) : (
             <li key={code}>
               <a
-                href={`${BASENAMES[code] || "/"}${atHome ? hash : ""}`}
+                href={inLanguage(code)}
+                data-keep-place={atHome ? "" : undefined}
                 hrefLang={code}
                 lang={code}
                 className="inline-flex h-8 min-w-9 items-center justify-center rounded-full px-1.5 text-label-2 transition-colors duration-150 outline-none hover:text-label focus-visible:ring-3 focus-visible:ring-ring/50"

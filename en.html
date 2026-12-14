@@ -26,12 +26,30 @@
           }
           if (where.pathname === "/" && saved.locale === "en")
             where.replace("/en" + where.search + where.hash);
+          // Where the page in the other language was left is kept for this one (src/lib/place.ts). Until the
+          // page's script has brought it there, nothing of it is shown, so that no move is seen (src/app/
+          // start.tsx lets it go). Should the script not come, the page is let go by itself rather than never.
+          var kept = JSON.parse(sessionStorage.getItem("eb-place") || "null");
+          if (kept) {
+            if (kept.for === where.pathname) {
+              root.classList.add("held");
+              setTimeout(function () {
+                root.classList.remove("held");
+              }, 3000);
+            } else {
+              sessionStorage.removeItem("eb-place");
+            }
+          }
         } catch (error) {}
       })(document.documentElement, location);
     </script>
     <script type="module" src="/src/entries/en.tsx"></script>
   </head>
   <body>
+    <!-- As on the Chinese page. -->
+    <div id="switching" role="status">
+      <p>Switching language, one moment.</p>
+    </div>
     <div id="root"></div>
   </body>
 </html>

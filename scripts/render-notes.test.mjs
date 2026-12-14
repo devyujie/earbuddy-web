@@ -13,7 +13,10 @@ test("turns the entries into the site's list, with the renderer's box taken off"
   assert.doesNotMatch(html, /markstream|node-slot" data-node-index="0" data-node-type="list"/);
   assert.match(html, /<strong>可在设置里关掉<\/strong>/);
   assert.match(html, /<code class="ms-code">Ctrl\+K<\/code>/);
-  assert.match(html, /<a class="ms-link" href="https:\/\/example\.com\/a\?b=1&amp;c=2">回车<\/a>/);
+  assert.match(
+    html,
+    /<a class="ms-link" href="https:\/\/example\.com\/a\?b=1&amp;c=2" target="_blank" rel="noopener noreferrer">回车<\/a>/,
+  );
 });
 
 test("puts the HTML beside the Markdown, of every note of every release, and leaves the rest alone", () => {

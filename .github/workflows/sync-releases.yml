@@ -1,11 +1,13 @@
 name: Pull from the app
 
-# Keeps the site up to date with the EarBuddy app's repository (devyujie/earbuddy), on its default branch:
+# Keeps the site up to date with what the EarBuddy app (devyujie/earbuddy) has released — and with nothing else:
+# nothing here reads the app's development branch.
 #
-# - the changelog (CHANGELOG.md) and the releases on GitHub with their download files: src/data/releases.json
-#   and latest.json, the notes drawn into the HTML the page shows (scripts/render-notes.mjs);
-# - the screenshots under assets/promo, brought into public/shots in the shapes the site uses
-#   (scripts/optimize-images.mjs).
+# - the changelog (CHANGELOG.md, read from `main`, the branch releases are made from) and the releases on
+#   GitHub with their download files: src/data/releases.json and latest.json, the notes drawn into the HTML
+#   the page shows (scripts/render-notes.mjs). A version is on the site only once it has a Release.
+# - the screenshots under assets/promo, read at the tag of the newest stable release — `main` as it stood at
+#   the release — and brought into public/shots in the shapes the site uses (scripts/optimize-images.mjs).
 #
 # It runs three times a day — 08:00, 13:00 and 22:00 by the clock of China — and by hand. Whatever has changed
 # is committed, and the commit is what updates the site: Vercel builds and deploys each change to main.

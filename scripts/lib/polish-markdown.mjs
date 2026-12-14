@@ -27,10 +27,13 @@ export function polishMarkdown(html) {
       .replace(/<li class="list-item[^"]*"[^>]*>/g, "<li>")
       .replace(/<code class="inline-code[^"]*"/g, '<code class="ms-code"')
       .replace(/<h([1-6]) class="heading-node[^"]*"/g, '<h$1 class="ms-h$1"')
-      // Links lose the chat renderer's new tab, tooltip title and animated underline, and keep their address.
+      // Links lose the chat renderer's tooltip title and animated underline, and keep their address and their
+      // new tab: a link in the notes leads to another page on GitHub or elsewhere, and never replaces this one.
       .replace(/<a class="link-node"[^>]*>/g, (tag) => {
         const href = HREF.exec(tag)?.[1];
-        return href ? `<a class="ms-link" href="${href}">` : "<a>";
+        return href
+          ? `<a class="ms-link" href="${href}" target="_blank" rel="noopener noreferrer">`
+          : "<a>";
       })
   );
 }

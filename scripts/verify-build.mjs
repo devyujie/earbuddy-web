@@ -22,6 +22,10 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 const summary = JSON.parse(await readFile(path.join(ROOT, "src", "data", "latest.json"), "utf8"));
 const installer = summary.latest.installer;
+/** Where every version's notes are read, on GitHub: the app's own changelog, the way to every version but the newest. */
+const CHANGELOG = "https://github.com/devyujie/earbuddy/blob/main/CHANGELOG.md";
+/** An address a file is downloaded from — the one kind of link to another site that stays in the page. */
+const DOWNLOAD = /\/releases\/download\//;
 
 /** @type {{ ok: boolean }[]} */
 const results = [];
@@ -37,6 +41,10 @@ const check = (condition, what) => {
 
 /** The part of a page that was drawn before it was sent: from the root on, to the end of the document. @param {string} html */
 const content = (html) => html.slice(html.indexOf('<div id="root"'));
+
+/** Every link to another site in a page, whole with its attributes. @param {string} html */
+const linksAway = (html) =>
+  [...html.matchAll(/<a [^>]*href="https?:[^"]*"[^>]*>/g)].map(([link]) => link);
 
 /** @type {[string, "zh-CN" | "en"][]} */
 const pages = [
@@ -104,11 +112,65 @@ for (const [file, language] of pages) {
   );
   check(!/glass/i.test(body), "carries no Liquid Glass");
   check(
-    body.includes('class="ms-list"') && !body.includes("EarBuddy 1.1.0"),
+    /<ul class="ms-list/.test(body) && !body.includes("EarBuddy 1.1.0"),
     "shows the newest release's notes, styled, and no earlier release",
+  );
+  check(
+    new RegExp(`<a [^>]*href="${CHANGELOG}"[^>]*target="_blank"[^>]*>`).test(body),
+    "has the way to every other version's notes — the app's changelog on GitHub — opening beside the page",
+  );
+  check(
+    ["features", "screens", "download", "changelog"].every((id) =>
+      body.includes(`data-place="${id}"`),
+    ) &&
+      body.includes('data-place="top"') &&
+      !/href="\/(en\/)?changelog"/.test(body),
+    "follows all four of its sections within the page, so the address stays the page's",
+  );
+  check(
+    /<h3 class="text-xl font-semibold/.test(body) && /<h4 class="inline-flex h-7/.test(body),
+    "has the card, then its groups, a heading level at a time under the changelog's title",
   );
   check(html.includes("application/ld+json"), "says what the app is, for search engines");
   check(html.includes('name="description"'), "has a description");
+
+  // What is of another site never takes the page's place: every link there opens beside it, and says so. A file
+  // that downloads is not a page, and is left to download where it is.
+  const away = linksAway(body);
+  const beside = away.filter((link) => !/target="_blank"/.test(link));
+  const stray = beside.filter((link) => !DOWNLOAD.test(link));
+  check(
+    away.length > 0 && stray.length === 0,
+    `opens every link to another site in a new tab, ${away.length - beside.length} of ${away.length}${stray.length ? ` (${stray.length} do not: ${stray.map((link) => /href="([^"]*)"/.exec(link)?.[1]).join(", ")})` : ""}`,
+  );
+  check(
+    beside.length > 0 && !away.some((link) => DOWNLOAD.test(link) && /target="_blank"/.test(link)),
+    "and lets the downloads of the installer and the portable build happen in the page",
+  );
+
+  // Of each kind of change, what is on the page first is a few entries and a button; the rest wait behind it.
+  const buttons = (body.match(/data-slot="collapsible-trigger"/g) ?? []).length;
+  const panels = (
+    body.match(/<div (?=[^>]*data-slot="collapsible-content")(?=[^>]*hidden="")[^>]*>/g) ?? []
+  ).length;
+  check(
+    buttons > 0 && buttons === panels,
+    `has a button for the rest of each kind of change, ${buttons}, and the rest kept in the page behind each`,
+  );
+
+  // A page that has a place to come back to (after a change of language) is held back from its first frame until
+  // its script has brought it there — saying meanwhile that it is coming — so that no move is ever seen.
+  const sheet = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
+  check(
+    html.includes('root.classList.add("held")') &&
+      /html\.held #root[^{]*\{[^}]*visibility:hidden/.test(sheet) &&
+      /#root,#root ?~ ?\*\{transition:opacity[^}]*\}/.test(sheet) &&
+      /html\.held #switching\{[^}]*display:grid[^}]*\}/.test(sheet) &&
+      /html\.held #switching\{[^}]*animation:[^;}]*arriving/.test(sheet) &&
+      html.indexOf('<div id="switching" role="status">') !== -1 &&
+      html.indexOf('id="switching"') < html.indexOf('<div id="root"'),
+    "holds back, then fades in, a page that comes back to a place kept for it, and says meanwhile that it is coming",
+  );
 }
 
 const notFound = await readFile(path.join(DIST, "404.html"), "utf8");
@@ -116,27 +178,37 @@ const notFound = await readFile(path.join(DIST, "404.html"), "utf8");
 console.log("\nthe rest of the build");
 
 // A search engine follows no link that is not whole. Where the build knew the site's address, every page
-// says where it is and names both languages at that address; where it did not, no page claims an address,
-// because a guessed one would be a wrong one. The English page's canonical is that address with `/en` after it.
+// says where it is and names both languages of itself at that address; where it did not, no page claims an
+// address, because a guessed one would be a wrong one. The English opening page's canonical is that address
+// with `/en` after it.
 const origin = /rel="canonical" href="(.*)\/en"/.exec(built["en.html"] ?? "")?.[1] ?? "";
-const languages = origin
-  ? [
-      ["zh-Hans", `${origin}/`],
-      ["en", `${origin}/en`],
-      ["x-default", `${origin}/en`],
-    ]
-  : [];
+/**
+ * Each page's copies — where the Chinese one and the English one are — and, third, where the page itself is.
+ * @type {Record<string, [string, string, string]>}
+ */
+const PLACES = {
+  "index.html": ["/", "/en", "/"],
+  "en.html": ["/", "/en", "/en"],
+};
 for (const [file, html] of Object.entries(built)) {
   const pointedTo = [...html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(
     ([, lang, href]) => [lang, href],
   );
+  const [chinese, english, itself] = PLACES[file] ?? [];
+  const languages = origin
+    ? [
+        ["zh-Hans", `${origin}${chinese}`],
+        ["en", `${origin}${english}`],
+        ["x-default", `${origin}${english}`],
+      ]
+    : [];
   check(
     JSON.stringify(pointedTo) === JSON.stringify(languages) &&
       (origin
-        ? html.includes(`rel="canonical" href="${origin}${file === "en.html" ? "/en" : "/"}`)
+        ? html.includes(`rel="canonical" href="${origin}${itself}"`)
         : !html.includes('rel="canonical"')),
     origin
-      ? `${file} says where it is, and names both languages at the site's address`
+      ? `${file} says where it is, and names both languages of itself at the site's address`
       : `${file} claims no address, since the build was not told one`,
   );
 }
@@ -144,9 +216,12 @@ for (const [file, html] of Object.entries(built)) {
 const robots = await readFile(path.join(DIST, "robots.txt"), "utf8");
 if (origin) {
   const sitemap = await readFile(path.join(DIST, "sitemap.xml"), "utf8");
+  const listed = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, at]) =>
+    at.slice(origin.length),
+  );
   check(
-    sitemap.includes(`<loc>${origin}/</loc>`) && sitemap.includes(`<loc>${origin}/en</loc>`),
-    "lists both pages for search engines",
+    JSON.stringify(listed) === JSON.stringify(["/", "/en"]),
+    "lists the two pages there are, and no other, for search engines",
   );
 }
 check(
@@ -155,15 +230,18 @@ check(
   origin ? "lets search engines in, and says where the list of pages is" : "lets search engines in",
 );
 
-// How a page ends: the credit, and under it the line that says who holds the copyright and in which year.
-// The year here is the build's; the page's script makes it the visitor's once the page is open.
+// How a page ends: the credit, and under it the line that says who holds the copyright — by their nickname, a
+// link to their page on GitHub — and in which year. The year here is the build's; the page's script makes it
+// the visitor's once the page is open.
 for (const [file, html] of Object.entries(built)) {
   const last = html
     .slice(html.lastIndexOf("<footer"))
     .slice(html.slice(html.lastIndexOf("<footer")).lastIndexOf("<p"));
   check(
-    /^<p[^>]*>\s*©\s*<span data-year[^>]*>\d{4}<\/span>\s*0x5E/.test(last),
-    `${file} ends with who holds the copyright, and the year`,
+    /^<p[^>]*>\s*©\s*<span data-year[^>]*>\d{4}<\/span>\s*<a [^>]*href="https:\/\/github\.com\/devyujie"[^>]*>0x5E<\/a>/.test(
+      last,
+    ),
+    `${file} ends with who holds the copyright — their nickname, a link to their page on GitHub — and the year`,
   );
 }
 
@@ -178,10 +256,11 @@ check(
 check(
   notFound.includes('<div id="root" data-page="not-found">') &&
     !/href="#(features|screens|download|changelog)"/.test(notFound) &&
+    !notFound.includes("data-place=") &&
     ["features", "screens", "download", "changelog"].every((id) =>
       notFound.includes(`href="/#${id}"`),
     ),
-  "and its bar leads home first, to where the sections are",
+  "and its bar leads home first, to where every section is",
 );
 
 // A page depends on nothing that has to be running: every file it names from its own site was built. (A place
@@ -194,8 +273,9 @@ for (const file of ["index.html", "en.html", "404.html"]) {
   let missing = 0;
   for (const address of new Set(wanted)) {
     if (address === "/" || address === "/en") continue;
+    const clean = path.extname(address) ? address : `${address}.html`;
     try {
-      if (!(await stat(path.join(DIST, address))).isFile()) missing++;
+      if (!(await stat(path.join(DIST, clean))).isFile()) missing++;
     } catch {
       missing++;
     }

@@ -1,20 +1,28 @@
 import type { ReactNode } from "react";
 
+import { useI18n } from "@/i18n";
+
 /**
- * The little markup the site's own words and the changelog use: `**bold**`, `` `code` `` and
- * `[label](https://…)`. Everything else is printed as it is, and links open only `http(s)` addresses, so a
- * changelog can only send a reader somewhere that is a web page.
+ * The little markup the site's own words use: `**bold**`, `` `code` `` and `[label](https://…)`. Everything
+ * else is printed as it is, and links open only `http(s)` addresses.
  */
 
 const INLINE = /(\*\*[^*\s][^*]*\*\*|`[^`]+`|\[[^\]]+\]\(\S+\))/g;
 const LINK = /^\[([^\]]+)\]\((\S+)\)$/;
 
-export function isRich(text: string): boolean {
-  return INLINE.test(text);
-}
-
 function linkTarget(url: string): string | null {
   return /^(https?:)?\/\//i.test(url) ? url : null;
+}
+
+/** A link inside a sentence. They all lead to another site, so they open beside the page, never in place of it. */
+function InlineLink({ href, children }: { href: string; children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="link">
+      {children}
+      <span className="sr-only"> ({t("a11y.newTab")})</span>
+    </a>
+  );
 }
 
 /** Turns one run of markup into bold, code, a link, or plain text. */
@@ -30,9 +38,9 @@ function renderRun(run: string, index: number): ReactNode {
     const [, label, url] = link;
     const href = linkTarget(url);
     return href ? (
-      <a key={index} href={href} className="link">
+      <InlineLink key={index} href={href}>
         {label}
-      </a>
+      </InlineLink>
     ) : (
       label
     );

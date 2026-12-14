@@ -14,6 +14,7 @@ export const en: Record<MessageKey, string> = {
 
   "a11y.skipToContent": "Skip to content",
   "a11y.githubWindow": "Open on GitHub",
+  "a11y.newTab": "opens in a new tab",
   "a11y.toTop": "Back to top",
 
   "nav.features": "Features",
@@ -136,22 +137,22 @@ export const en: Record<MessageKey, string> = {
   "faq.data.a":
     "No. The record and the settings stay on this computer; the network is used for one thing, checking for updates.",
   "faq.platforms.q": "Is there a version for macOS or Linux?",
-  "faq.platforms.a":
-    "Not yet: Windows 10 (1809) and Windows 11 only, because it reads the charge Windows itself keeps.",
+  "faq.platforms.a": "Not yet: Windows 10 (1809) and Windows 11 only.",
   "faq.languages.q": "Which languages is the interface in?",
   "faq.languages.a": "Simplified Chinese, English, Japanese, and Korean, following the system.",
   "faq.price.q": "Is EarBuddy free?",
   "faq.price.a": "Yes. Open source under the MIT license, with the code on GitHub.",
 
-  "changelog.eyebrow": "Changelog",
   "changelog.title": "What the latest version changed.",
   "changelog.synced": "Synced {date}",
-  "changelog.viewAll": "Read the full changelog on GitHub",
   "changelog.release": "Release notes",
   "changelog.prerelease": "Pre-release",
   "changelog.noNotes": "This version has no changelog entry.",
   "changelog.count": "{count} changes",
   "changelog.fallback": "This version’s notes are only in {language} so far.",
+  "changelog.earlier": "Release notes for earlier versions",
+  "changelog.expand": "Show {count} more",
+  "changelog.collapse": "Show less",
   "changelog.kind.features": "New Features",
   "changelog.kind.improvements": "Improvements",
   "changelog.kind.fixes": "Bug Fixes",
@@ -171,7 +172,7 @@ export const en: Record<MessageKey, string> = {
   "footer.contributing": "Contributing",
   "footer.license": "MIT license",
   "footer.icons": "Icons by Lucide.",
-  "footer.rights": "{owner}. All rights reserved.",
+  "footer.rights": ". All rights reserved.",
   "footer.licenseNote": "EarBuddy is released under the [MIT license]({url}).",
 
   "notFound.title": "That page can't be found.",

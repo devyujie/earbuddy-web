@@ -5,11 +5,11 @@ import { HomePage } from "@/app/HomePage";
 import { NotFoundPage } from "@/app/NotFoundPage";
 
 /**
- * The whole site is one page, in two languages. `App` is the layout around it, the bar and what is fixed to
- * the window; every other address shows the not-found page.
+ * The site is one page in two languages. `App` is the layout around it, the bar and what is fixed to the
+ * window; every other address shows the not-found page.
  *
- * It is rendered the same way in the browser (inside a router of its own) and by the pre-render, so the two
- * trees line up when the page hydrates.
+ * It is rendered the same way in the browser (inside a router of its own) and by whoever draws the page before
+ * it is served, so the two trees line up when the page hydrates.
  */
 const ROUTES = createRoutesFromElements(
   <Route element={<App />}>

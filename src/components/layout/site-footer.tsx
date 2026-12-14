@@ -3,6 +3,8 @@ import { SITE } from "@/data/site";
 import { BASENAMES, useI18n } from "@/i18n";
 import { renderInline } from "@/lib/markdown";
 
+/** A link of the footer: where it leads, and — within the page that is open — where it goes (src/lib/place.ts). */
+type Address = { href: string; place?: string };
 type Link = readonly [
   key:
     | "nav.download"
@@ -13,7 +15,7 @@ type Link = readonly [
     | "footer.contributing"
     | "footer.license"
     | "footer.siteSource",
-  to: string,
+  to: Address,
 ];
 
 /** The three groups of links, each under a word of its own. */
@@ -24,24 +26,25 @@ const COLUMNS: {
   {
     title: "footer.product",
     links: [
-      ["nav.download", "#download"],
-      ["footer.changelog", "#changelog"],
-      ["footer.releases", SITE.app.releases],
+      // A place in the page that is open is followed within it; the address stays as it is.
+      ["nav.download", { href: "#download", place: "download" }],
+      ["footer.changelog", { href: "#changelog", place: "changelog" }],
+      ["footer.releases", { href: SITE.app.releases }],
     ],
   },
   {
     title: "footer.develop",
     links: [
-      ["footer.github", SITE.app.page],
-      ["footer.issues", SITE.app.issues],
-      ["footer.contributing", SITE.app.contributing],
+      ["footer.github", { href: SITE.app.page }],
+      ["footer.issues", { href: SITE.app.issues }],
+      ["footer.contributing", { href: SITE.app.contributing }],
     ],
   },
   {
     title: "footer.legal",
     links: [
-      ["footer.license", SITE.app.license],
-      ["footer.siteSource", SITE.source],
+      ["footer.license", { href: SITE.app.license }],
+      ["footer.siteSource", { href: SITE.source }],
     ],
   },
 ];
@@ -60,6 +63,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           <a
             href={BASENAMES[locale] || "/"}
+            data-place="top"
             className="flex h-11 w-fit items-center gap-2.5 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <img src="/mark.svg" width="36" height="36" alt="" decoding="async" />
@@ -71,27 +75,24 @@ export function SiteFooter() {
               <div key={column.title}>
                 <h2 className="text-sm font-semibold">{t(column.title)}</h2>
                 <ul className="mt-3 flex flex-col gap-2.5">
-                  {column.links.map(([key, to]) => (
-                    <li key={key}>
-                      {to.startsWith("#") ? (
+                  {column.links.map(([key, to]) => {
+                    const { href, place } = to;
+                    // What is on GitHub opens beside the page; what is of this site is followed in it.
+                    const away = /^https?:/.test(href);
+                    return (
+                      <li key={key}>
                         <a
-                          href={to}
+                          href={href}
+                          data-place={place}
+                          {...(away ? external : {})}
                           className="text-sm text-label-2 transition-colors hover:text-label"
                         >
                           {t(key)}
+                          {away && <span className="sr-only"> ({t("a11y.githubWindow")})</span>}
                         </a>
-                      ) : (
-                        <a
-                          href={to}
-                          {...external}
-                          className="text-sm text-label-2 transition-colors hover:text-label"
-                        >
-                          {t(key)}
-                          <span className="sr-only"> ({t("a11y.githubWindow")})</span>
-                        </a>
-                      )}
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
@@ -104,9 +105,17 @@ export function SiteFooter() {
             {" · "}
             {t("footer.icons")}
           </p>
-          {/* The last line of the page: who holds the copyright, and the year it is being read in. */}
+          {/* The last line of the page: who holds the copyright — by their nickname, a link to their page on GitHub — and the year it is read in. */}
           <p className="mt-2 text-label tabular-nums">
-            © <span data-year>{year}</span> {t("footer.rights", { owner: SITE.author.name })}
+            © <span data-year>{year}</span>{" "}
+            <a
+              href={SITE.author.url}
+              {...external}
+              className="rounded-full underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {SITE.author.name}
+            </a>
+            <span className="text-label-2">{t("footer.rights")}</span>
           </p>
         </div>
       </div>

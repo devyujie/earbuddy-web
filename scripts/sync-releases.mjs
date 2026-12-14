@@ -2,9 +2,11 @@
 /**
  * Refreshes src/data/releases.json from the EarBuddy app repository.
  *
- * It reads the app's CHANGELOG.md (the notes, in Chinese and English) and its GitHub Releases (tags, dates,
- * download assets), then merges the two by version. The site imports the JSON at build time, so visitors never
- * wait on GitHub. Run it by hand, on a schedule (.github/workflows/sync-releases.yml), or while building.
+ * It reads the app's CHANGELOG.md (the notes, in Chinese and English) from `main`, and its GitHub Releases
+ * (tags, dates, download assets), then merges the two by version. `main`, and not the default branch: the app
+ * is developed on `dev`, and what has not been released is not for the site. The site imports the JSON at build
+ * time, so visitors never wait on GitHub. Run it by hand, on a schedule (.github/workflows/sync-releases.yml),
+ * or while building.
  *
  *   node scripts/sync-releases.mjs             write the file if anything changed
  *   node scripts/sync-releases.mjs --check     exit 1 if the file is out of date, write nothing
@@ -19,7 +21,17 @@ import { readFile, writeFile } from "node:fs/promises";
 import { parseChangelog } from "./lib/parse-changelog.mjs";
 import { undrawn } from "./lib/undrawn.mjs";
 
-const SOURCE = { owner: "devyujie", repo: "earbuddy", file: "CHANGELOG.md" };
+const SOURCE = {
+  owner: "devyujie",
+  repo: "earbuddy",
+  /**
+   * The branch the site reads: `main`, by name and not by whichever branch the repository calls its default.
+   * The app is developed on `dev`, and reaches `main` only as a release does, so `main` holds what was
+   * released and nothing that was not — which is all the site is to show.
+   */
+  branch: "main",
+  file: "CHANGELOG.md",
+};
 /** Hot-update packages are published as their own releases; the site offers the installers only. */
 const INSTALLER = /^EarBuddy-Setup-[\w.+-]+\.exe$/i;
 const PORTABLE = /^EarBuddy-[\w.+-]+-win-portable\.zip$/i;
@@ -126,16 +138,9 @@ async function main() {
     existing = null;
   }
 
-  /** @type {{ default_branch: string } | null} */
-  const repository = await fetchWithRetry(
-    `https://api.github.com/repos/${SOURCE.owner}/${SOURCE.repo}`,
-  );
-  // Without the API, fall back to the branch the last successful run read.
-  const branch = repository?.default_branch ?? existing?.source?.branch ?? "main";
-
   const [changelogText, releaseList] = await Promise.all([
     fetchWithRetry(
-      `https://raw.githubusercontent.com/${SOURCE.owner}/${SOURCE.repo}/${branch}/${SOURCE.file}`,
+      `https://raw.githubusercontent.com/${SOURCE.owner}/${SOURCE.repo}/${SOURCE.branch}/${SOURCE.file}`,
       { raw: true },
     ),
     fetchWithRetry(
@@ -146,9 +151,11 @@ async function main() {
   const githubReleases = /** @type {GitHubRelease[] | null} */ (releaseList);
 
   if (!changelog)
-    throw new Error(`${SOURCE.file} is missing on ${SOURCE.owner}/${SOURCE.repo}@${branch}`);
+    throw new Error(`${SOURCE.file} is missing on ${SOURCE.owner}/${SOURCE.repo}@${SOURCE.branch}`);
   if (!Array.isArray(githubReleases)) throw new Error("GitHub returned no releases");
 
+  // Only what has a Release shows: a version whose notes are on `main` already, a few minutes before its
+  // Release is published, is not on the page until the Release is.
   const parsed = parseChangelog(changelog).filter(
     (release) => release.version.toLowerCase() !== "unreleased",
   );
@@ -161,7 +168,7 @@ async function main() {
   // `summary` is what the page itself needs: the release the download points at, and where the rest are.
   // The whole `releases` list, notes and all, is only ever read while the site is being built.
   const summary = {
-    source: { owner: SOURCE.owner, repo: SOURCE.repo, branch, file: SOURCE.file },
+    source: { owner: SOURCE.owner, repo: SOURCE.repo, branch: SOURCE.branch, file: SOURCE.file },
     app: { page: PAGE, releases: `${PAGE}/releases`, issues: `${PAGE}/issues` },
     latest: {
       version: latest.version,

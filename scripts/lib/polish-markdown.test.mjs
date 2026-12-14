@@ -20,20 +20,20 @@ const RENDERED =
 const POLISHED =
   '<div class="ms"><div class="node-slot" data-node-index="0" data-node-type="list"><div class="node-content">' +
   '<ul class="ms-list"><li><p>A <strong>bold</strong> word, <code class="ms-code">code</code>, a ' +
-  '<a class="ms-link" href="https://example.com/a?b=1">link</a>.</p></li></ul></div></div></div>';
+  '<a class="ms-link" href="https://example.com/a?b=1" target="_blank" rel="noopener noreferrer">link</a>.</p></li></ul></div></div></div>';
 
 test("turns the renderer's chat markup into the site's", () => {
   assert.equal(polishMarkdown(RENDERED), POLISHED);
 });
 
-test("keeps an address with every kind of character the changelog could link to", () => {
+test("keeps an address with every kind of character the changelog could link to, and opens it in a new tab", () => {
   assert.equal(
     polishMarkdown(
       '<ul class="list-node my-5"><li class="list-item pl-1.5" dir="auto" value="1"><p dir="auto" class="paragraph-node">' +
         '<a class="link-node" href="https://github.com/devyujie/earbuddy/compare/v1.2.0...v1.2.1" title="t" target="_blank" rel="noopener noreferrer" style="--x:1">' +
         '<span class="text-node whitespace-pre-wrap break-words">compare</span></a></p></li></ul>',
     ),
-    '<ul class="ms-list"><li><p><a class="ms-link" href="https://github.com/devyujie/earbuddy/compare/v1.2.0...v1.2.1">compare</a></p></li></ul>',
+    '<ul class="ms-list"><li><p><a class="ms-link" href="https://github.com/devyujie/earbuddy/compare/v1.2.0...v1.2.1" target="_blank" rel="noopener noreferrer">compare</a></p></li></ul>',
   );
 });
 

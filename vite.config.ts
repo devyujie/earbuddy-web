@@ -11,24 +11,37 @@ import {
   type ViteDevServer,
 } from "vite";
 
-import { drawPage } from "./scripts/lib/draw-page.mjs";
+import { drawPage, namePage } from "./scripts/lib/draw-page.mjs";
 
 const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-/** The two pages by the address each stands for: `/` in Chinese, `/en` in English. */
-const PAGES = {
+type Locale = "zh-CN" | "en";
+
+/** How a page is served: drawn from its template, taken over by its script, in its language. */
+interface Standing {
+  template: string;
+  script: string;
+  locale: Locale;
+}
+
+/** Every page by the address it stands for — whole, as the browser shows it: the opening page in each language. */
+const PAGES: Record<string, Standing> = {
   "/": { template: "index.html", script: "/src/entries/zh.tsx", locale: "zh-CN" },
   "/en": { template: "en.html", script: "/src/entries/en.tsx", locale: "en" },
-} as const;
-type Page = (typeof PAGES)[keyof typeof PAGES];
+};
+
 /** The stylesheet, as the entries bring it; and as Vite names it once it has read it, which is its path. */
 const STYLESHEET = "/src/styles/index.css";
 const STYLESHEET_ID = entry("./src/styles/index.css").replaceAll("\\", "/");
 
 /** What the server half of the site exports for whoever draws a page. */
 interface Drawing {
-  renderPage: (options: { locale: Page["locale"]; path: string }) => string;
-  renderTail: (options: { locale: Page["locale"] }) => string;
+  renderPage: (options: { locale: Locale; path: string }) => string;
+  renderAfter: (options: { locale: Locale; kind: "home" | "not-found" }) => string;
+  describePage: (
+    locale: Locale,
+    kind: "home" | "not-found",
+  ) => { title: string; description: string };
 }
 
 /**
@@ -78,54 +91,54 @@ function drawnPages(): Plugin {
       server.middlewares.use(async (request, response, next) => {
         const address = request.url ?? "/";
         const pathname = address.split("?")[0]?.replace(/\/+$/, "") || "/";
-        const page: Page | undefined = Object.hasOwn(PAGES, pathname)
-          ? (PAGES as Record<string, Page>)[pathname]
+        const standing: Standing | undefined = Object.hasOwn(PAGES, pathname)
+          ? PAGES[pathname]
           : undefined;
         // Anything else is Vite's to answer, unless a browser asks for a page that is not there.
         if (request.method !== "GET" || !request.headers.accept?.includes("text/html"))
           return next();
-        if (!page && (pathname.includes(".") || pathname.startsWith("/@"))) return next();
-        const drawn: {
-          page: "home" | "not-found";
-          template: string;
-          script: string;
-          locale: Page["locale"];
-        } = page ? { ...page, page: "home" } : { ...PAGES["/"], page: "not-found" };
+        if (!standing && (pathname.includes(".") || pathname.startsWith("/@"))) return next();
+        const kind = standing ? "home" : "not-found";
+        const page = standing ?? PAGES["/"];
 
         try {
           // The page's script and every module it brings, read through Vite before the page is served: its
           // stylesheet is made from the class names in them.
-          await readThrough(server.environments.client, drawn.script);
+          await readThrough(server.environments.client, page.script);
           // The stylesheet as Vite has it now, with everything in it.
           const sheet = await server.environments.client
             .transformRequest(STYLESHEET + "?direct")
             .catch(() => null);
 
+          // Asked for anew each time: a file that has changed is drawn from as it stands.
+          const drawn = await runner.import<Drawing>("/src/entry.server.tsx");
           // The template as Vite serves it: with its client, and its refresh preamble.
           const shell = await server.transformIndexHtml(
             address,
-            await readFile(entry(drawn.template), "utf8"),
+            await readFile(entry(page.template), "utf8"),
             address,
           );
-          // Asked for anew each time: a file that has changed is drawn from as it stands.
-          const { renderPage, renderTail } = await runner.import<Drawing>("/src/entry.server.tsx");
-          const html = drawPage({
-            // The stylesheet goes inside the page, as it does in the one that is built: the first frame is
-            // already styled. The page's script brings the same sheet and swaps it for its own copy in the same
-            // breath, which is what lets a change in it reach the page that is open.
-            template: sheet
-              ? shell.replace(
-                  "</head>",
-                  () =>
-                    `<style data-vite-dev-id="${STYLESHEET_ID}">${sheet.code}</style>\n  </head>`,
-                )
-              : shell,
-            page: drawn.page,
-            root: renderPage({ locale: drawn.locale, path: pathname }),
-            tail: drawn.page === "home" ? renderTail({ locale: drawn.locale }) : "",
-          });
+          const html = namePage(
+            drawPage({
+              // The stylesheet goes inside the page, as it does in the one that is built: the first frame is
+              // already styled. The page's script brings the same sheet and swaps it for its own copy in the
+              // same breath, which is what lets a change in it reach the page that is open.
+              template: sheet
+                ? shell.replace(
+                    "</head>",
+                    () =>
+                      `<style data-vite-dev-id="${STYLESHEET_ID}">${sheet.code}</style>\n  </head>`,
+                  )
+                : shell,
+              page: kind,
+              // The address as the browser shows it, whole, as the router in the tree expects it.
+              root: drawn.renderPage({ locale: page.locale, path: pathname }),
+              tail: drawn.renderAfter({ locale: page.locale, kind }),
+            }),
+            drawn.describePage(page.locale, kind),
+          );
 
-          response.statusCode = drawn.page === "home" ? 200 : 404;
+          response.statusCode = kind === "not-found" ? 404 : 200;
           response.setHeader("Content-Type", "text/html; charset=utf-8");
           response.setHeader("Cache-Control", "no-store");
           response.end(html);
@@ -150,7 +163,8 @@ export default defineConfig({
   resolve: {
     alias: { "@": entry("./src") },
   },
-  // Two HTML entries: `/` in Chinese, `/en` in English. Each carries only its language's words.
+  // Two HTML entries, one per language: `/` in Chinese and `/en` in English. The page that matches no address
+  // is drawn into one of them, and each entry carries only its language's words.
   input: { main: entry("./index.html"), en: entry("./en.html") },
   build: {
     // Chrome and Edge 111, Firefox 114, and Safari 16.4, the oldest browsers Vite supports by default.
