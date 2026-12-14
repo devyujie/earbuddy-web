@@ -32,13 +32,15 @@ export function Hero() {
 
         <TypedTagline phrases={phrases} />
 
-        <p className="mt-7 max-w-[34em] text-lead text-label-2">{renderInline(t("hero.lead"))}</p>
+        <p className="mt-8 max-w-[34em] text-lead text-label-2 sm:mt-10">
+          {renderInline(t("hero.lead"))}
+        </p>
 
         {/* The version it offers is said in the button itself: one thing fewer above the headline. */}
         {installer && (
           <RainbowButton
             href={installer.url}
-            className="mt-9"
+            className="mt-12 sm:mt-14"
             icon={<Download aria-hidden="true" />}
           >
             {t("hero.download")}
@@ -48,7 +50,7 @@ export function Hero() {
           </RainbowButton>
         )}
 
-        <p className="mt-6 text-sm text-label-2">{t("hero.free")}</p>
+        <p className="mt-4 text-sm text-label-2">{t("hero.free")}</p>
       </div>
 
       {/* The app itself, as its home page opens: a screenshot, in the appearance in effect. */}
