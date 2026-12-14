@@ -21,6 +21,18 @@
 }
 
 /*
+ * Where the picture of the tray demonstration is wide enough for the running apps of its strip to stand in the
+ * middle, clear of the tray at their right: from a page 600 wide until the picture comes to share its row with
+ * the controls (1024), and again once that row has grown to its full width (1088). Between the two the picture
+ * is at its narrowest, a little wider than it is on a phone.
+ */
+@custom-variant strip-wide {
+  @media (width >= 600px) and (width < 1024px), (width >= 1088px) {
+    @slot;
+  }
+}
+
+/*
  * Type. One scale from caption to display, with the tracking and leading that belong to each size: display
  * type is set tight, small type is set a little loose. System fonts only: they are the platform's own and
  * cost no download.

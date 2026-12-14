@@ -86,8 +86,13 @@ function TrayGlyph({
 }
 
 /**
- * The strip at the foot of a Windows 11 desktop: the running app in the middle, the tray and the clock at the
+ * The strip at the foot of a Windows 11 desktop: the running apps in the middle, the tray and the clock at the
  * right. EarBuddy's icon takes the taskbar's own colour, or warns in red under the line.
+ *
+ * On a page under 600 wide there is no room for the apps to stand in the middle with the tray clear of them at
+ * their right, and none between 1024 and 1088 either, where the picture shares its row with the controls and is
+ * at its narrowest. There the apps stand at the left, with one of them fewer, as the apps of a narrow taskbar
+ * do (`strip-wide`, in the stylesheet, says where there is room).
  */
 function Taskbar({
   variant,
@@ -107,9 +112,16 @@ function Taskbar({
       aria-hidden="true"
       className="relative flex h-14 items-center bg-(--tb-bg) px-3.5 text-(--tb-ink) transition-colors duration-300"
     >
-      <ul className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-end gap-1.5">
+      <ul className="absolute top-1/2 left-3.5 flex -translate-y-1/2 items-end gap-1.5 strip-wide:left-1/2 strip-wide:-translate-x-1/2">
         {[0, 1, 2].map((at) => (
-          <li key={at} className="relative flex size-10 items-center justify-center">
+          <li
+            key={at}
+            className={
+              at === 2
+                ? "relative hidden size-10 items-center justify-center strip-wide:flex"
+                : "relative flex size-10 items-center justify-center"
+            }
+          >
             {at === 1 ? (
               <>
                 <span className="absolute inset-0 rounded-[7px] bg-(--tb-fill)" />
@@ -123,7 +135,7 @@ function Taskbar({
         ))}
       </ul>
 
-      <div className="ml-auto flex items-center gap-3.5">
+      <div className="ml-auto flex items-center gap-3 strip-wide:gap-3.5">
         <ChevronUp className="size-3.5" />
         <Wifi className="size-4" />
         <Volume2 className="size-4" />
