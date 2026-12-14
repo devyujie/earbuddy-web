@@ -2,8 +2,25 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+/** Single shared IntersectionObserver for every Reveal block on the page. */
+let sharedObserver: IntersectionObserver | null = null;
+
+function getRevealObserver(): IntersectionObserver {
+  sharedObserver ??= new IntersectionObserver(
+    (entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        (entry.target as HTMLElement).dataset.reveal = "shown";
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  return sharedObserver;
+}
+
 /**
- * Fades a block in, with a blur that settles, the first time it comes into view.
+ * Fades a block in the first time it comes into view.
  *
  * A block is only ever hidden after this effect has run and started watching it, so the pre-rendered page,
  * a browser without IntersectionObserver, and a visitor with Reduce Motion on all see everything at once.
@@ -27,18 +44,11 @@ export function Reveal({
 
     element.style.transitionDelay = delay > 0 ? `${delay}ms` : "";
     element.dataset.reveal = "pending";
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        element.dataset.reveal = "shown";
-      },
-      { rootMargin: "0px 0px -8% 0px" },
-    );
+    const observer = getRevealObserver();
     observer.observe(element);
 
     return () => {
-      observer.disconnect();
+      observer.unobserve(element);
       delete element.dataset.reveal;
       element.style.transitionDelay = "";
     };

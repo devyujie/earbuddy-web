@@ -25,7 +25,7 @@ export interface MobileMenuProps {
 }
 
 const ITEM =
-  "flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 text-[17px] font-medium text-label outline-none transition-colors duration-150 hover:bg-fill-2 focus-visible:ring-3 focus-visible:ring-ring/50";
+  "flex min-h-11 items-center gap-2.5 rounded-xl px-3.5 text-[17px] text-label outline-none transition-colors duration-150 hover:bg-fill-2 focus-visible:ring-3 focus-visible:ring-ring/50";
 /** The one being read: lifted out of the sheet, as the bar's is lifted out of its row. */
 const BEING_READ = "bg-fill-2 font-semibold";
 
@@ -84,7 +84,7 @@ export default function MobileMenu({ links, className }: MobileMenuProps) {
                   href={link.href}
                   data-place={link.place}
                   aria-current={link.reading ? "location" : undefined}
-                  className={cn(ITEM, link.reading && BEING_READ)}
+                  className={cn(ITEM, link.reading ? BEING_READ : "font-medium")}
                   onClick={() => dialogRef.current?.close()}
                 >
                   {link.label}
@@ -97,7 +97,7 @@ export default function MobileMenu({ links, className }: MobileMenuProps) {
             href={SITE.app.page}
             target="_blank"
             rel="noopener noreferrer"
-            className={ITEM}
+            className={cn(ITEM, "font-medium")}
             onClick={() => dialogRef.current?.close()}
           >
             <GitHubIcon className="size-4" />

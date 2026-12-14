@@ -1,23 +1,34 @@
 import { ArrowUp } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 
 import { useI18n } from "@/i18n";
+import { useAtHome } from "@/lib/use-address";
 import { REDUCED_MOTION } from "@/lib/use-media-query";
 
-/** Whether the page is scrolled past its opening screen, read from the page as it is each time it moves. */
+/**
+ * Whether the visitor has scrolled past the opening hero screen, observed via IntersectionObserver
+ * with zero per-pixel scroll listeners.
+ */
 function usePastOpening() {
-  return useSyncExternalStore(
-    (changed) => {
-      window.addEventListener("scroll", changed, { passive: true });
-      window.addEventListener("resize", changed, { passive: true });
-      return () => {
-        window.removeEventListener("scroll", changed);
-        window.removeEventListener("resize", changed);
-      };
-    },
-    () => window.scrollY > window.innerHeight,
-    () => false,
-  );
+  const atHome = useAtHome();
+  const [past, setPast] = useState(false);
+
+  useEffect(() => {
+    if (!atHome || typeof IntersectionObserver === "undefined") return;
+    const hero = document.querySelector('section[aria-labelledby="hero-title"]');
+    if (!hero) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setPast(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+      },
+      { threshold: 0 },
+    );
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [atHome]);
+
+  return atHome && past;
 }
 
 /**

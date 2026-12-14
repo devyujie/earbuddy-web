@@ -1,5 +1,6 @@
 import { AnimatedThemeToggler } from "@/components/magicui/animated-theme-toggler";
 import { useI18n } from "@/i18n";
+import { warmOppositeAppearance } from "@/lib/shot-preload";
 import { DARK, useMediaQuery } from "@/lib/use-media-query";
 import { usePreferences, type Appearance } from "@/stores/preferences";
 
@@ -16,15 +17,18 @@ export const ICON_BUTTON =
 
 /** An icon in the bar that turns the page from light to dark and back, as a circle that grows from it. */
 export function ThemeToggle({ className }: { className?: string }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const appearance = useAppearance();
   const setAppearance = usePreferences((state) => state.setAppearance);
+  const warm = () => warmOppositeAppearance(locale === "en" ? "en" : "zh", appearance);
 
   return (
     <AnimatedThemeToggler
       className={className}
       theme={appearance}
       onThemeChange={setAppearance}
+      onPointerEnter={warm}
+      onFocus={warm}
       label={
         // Either name is in the page from the start, and the stylesheet picks the one that applies.
         <>

@@ -1,30 +1,49 @@
-import manifest from "./shots.json";
+import { shotsRuntime, type RuntimeShot } from "virtual:shots-runtime";
 
-/** One encoded size of a screenshot, in bytes. */
-export interface ShotSize {
-  avif: number;
-  webp: number;
+export type Shot = RuntimeShot;
+export type ShotPage = "home" | "devices" | "settings";
+export type ShotLanguage = "zh" | "en";
+export type ShotAppearance = "light" | "dark";
+
+export const shots = shotsRuntime;
+
+/** The canonical id of a screenshot in the manifest. */
+export const shotId = (
+  page: ShotPage,
+  language: ShotLanguage,
+  appearance: ShotAppearance,
+): string => `${page}-${language}-${appearance}`;
+
+/** Versioned URL for a screenshot so CDN and browser caches can stay immutable across syncs. */
+export function shotUrl(
+  page: ShotPage,
+  language: ShotLanguage,
+  appearance: ShotAppearance,
+  width: number,
+  format: "avif" | "webp",
+): string {
+  const entry = shots.shots[shotId(page, language, appearance)];
+  const version = entry?.hash ? `?v=${entry.hash}` : "";
+  return `/shots/${page}-${language}-${appearance}-${width}.${format}${version}`;
 }
 
-export interface Shot {
-  /** The picture's own size, so its box is right before it has arrived. */
-  width: number;
-  height: number;
-  /** The colour the picture averages, painted where it goes until it has arrived. */
-  tint: string;
-  /** By width in CSS pixels. */
-  files: Record<string, ShotSize | undefined>;
+/** Responsive `srcSet` string for one screenshot and format. */
+export function shotSrcSet(
+  page: ShotPage,
+  language: ShotLanguage,
+  appearance: ShotAppearance,
+  format: "avif" | "webp",
+): string {
+  return shots.widths
+    .map((width) => `${shotUrl(page, language, appearance, width, format)} ${width}w`)
+    .join(", ");
 }
 
-/** Written by scripts/optimize-images.mjs. */
-export interface ShotManifest {
-  /** Where the screenshots were taken from: the app repository, and the branch read. */
-  source: string;
-  /** Each source picture's digest, the way git keeps it: how a later run tells whether it has changed. */
-  sources: Record<string, string>;
-  widths: number[];
-  /** By `{page}-{zh|en}-{light|dark}`. */
-  shots: Record<string, Shot | undefined>;
+/** Fallback URL for older browsers or plain `src`. */
+export function shotFallback(
+  page: ShotPage,
+  language: ShotLanguage,
+  appearance: ShotAppearance,
+): string {
+  return shotUrl(page, language, appearance, shots.widths.at(-1) ?? 1300, "webp");
 }
-
-export const shots = manifest as unknown as ShotManifest;

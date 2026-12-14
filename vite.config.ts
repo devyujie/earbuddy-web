@@ -11,7 +11,7 @@ import {
   type ViteDevServer,
 } from "vite";
 
-import { drawPage, namePage } from "./scripts/lib/draw-page.mjs";
+import { drawPage, heroPreloadFor, namePage } from "./scripts/lib/draw-page.mjs";
 
 const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -33,24 +33,162 @@ const PAGES: Record<string, Standing> = {
 /** The stylesheet, as the entries bring it; and as Vite names it once it has read it, which is its path. */
 const STYLESHEET = "/src/styles/index.css";
 const STYLESHEET_ID = entry("./src/styles/index.css").replaceAll("\\", "/");
+const SHOTS_JSON = entry("./src/data/shots.json");
+const RELEASES_JSON = entry("./src/data/releases.json");
 
 /** What the server half of the site exports for whoever draws a page. */
 interface Drawing {
   renderPage: (options: { locale: Locale; path: string }) => string;
-  renderAfter: (options: { locale: Locale; kind: "home" | "not-found" }) => string;
+  renderAfter: () => string;
   describePage: (
     locale: Locale,
     kind: "home" | "not-found",
   ) => { title: string; description: string };
 }
 
+interface RawShotEntry {
+  width: number;
+  height: number;
+  tint: string;
+  lqip?: string;
+  hash?: string;
+}
+
+interface RawShotManifest {
+  widths?: number[];
+  sources?: Record<string, string>;
+  shots?: Record<string, RawShotEntry>;
+}
+
+interface RawNoteGroup {
+  title: string | null;
+  kind: string;
+  items: string[];
+  html?: string;
+}
+
+interface RawNotes {
+  intro: string | null;
+  introHtml?: string | null;
+  groups: RawNoteGroup[];
+}
+
+interface RawRelease {
+  version: string;
+  tag: string;
+  title: string;
+  date: string;
+  prerelease: boolean;
+  url: string;
+  notes?: Record<string, RawNotes> | null;
+}
+
+interface RawReleaseFeed {
+  updatedAt?: string;
+  source: { branch: string; file: string };
+  app: { page: string };
+  releases: RawRelease[];
+}
+
+const VIRTUAL_SHOTS = "virtual:shots-runtime";
+const VIRTUAL_CHANGELOG_PREFIX = "virtual:latest-changelog/";
+const RESOLVED_PREFIX = "\0earbuddy:";
+
+/**
+ * Exposes slim build-time projections of `src/data/shots.json` and `src/data/releases.json`:
+ * - `virtual:shots-runtime` strips git digests and per-size byte stats (~2.6 KB instead of full manifest).
+ * - `virtual:latest-changelog/<locale>` strips all historical releases, raw Markdown arrays, and the other
+ *   language's HTML (~4 KB instead of the 113 KB full releases feed), keeping `releases.json` untouched for
+ *   scheduled syncs and CI checks.
+ */
+function slimData(): Plugin {
+  return {
+    name: "earbuddy:slim-data",
+    resolveId(id) {
+      if (id === VIRTUAL_SHOTS || id.startsWith(VIRTUAL_CHANGELOG_PREFIX)) {
+        return RESOLVED_PREFIX + id;
+      }
+      return undefined;
+    },
+    async load(id) {
+      if (!id.startsWith(RESOLVED_PREFIX)) return undefined;
+      const virtualId = id.slice(RESOLVED_PREFIX.length);
+
+      if (virtualId === VIRTUAL_SHOTS) {
+        this.addWatchFile(SHOTS_JSON);
+        const raw = JSON.parse(await readFile(SHOTS_JSON, "utf8")) as RawShotManifest;
+        const shots: Record<string, Required<RawShotEntry>> = {};
+        for (const [key, item] of Object.entries(raw.shots ?? {})) {
+          shots[key] = {
+            width: item.width,
+            height: item.height,
+            tint: item.tint,
+            lqip: item.lqip ?? "",
+            hash: item.hash ?? "",
+          };
+        }
+        return `export const shotsRuntime = ${JSON.stringify({ widths: raw.widths ?? [], shots })};`;
+      }
+
+      if (virtualId.startsWith(VIRTUAL_CHANGELOG_PREFIX)) {
+        this.addWatchFile(RELEASES_JSON);
+        const locale: Locale = virtualId.endsWith("/en") ? "en" : "zh-CN";
+        const feed = JSON.parse(await readFile(RELEASES_JSON, "utf8")) as RawReleaseFeed;
+        const newest = feed.releases[0] ?? null;
+
+        let found = null;
+        if (newest?.notes) {
+          const ownKey = locale === "en" ? "en" : "zh";
+          const otherKey = ownKey === "en" ? "zh" : "en";
+          const ownNotes = newest.notes[ownKey];
+          const picked = ownNotes ?? newest.notes[otherKey] ?? newest.notes.und ?? null;
+          if (picked) {
+            const own = Boolean(ownNotes);
+            const writtenIn: Locale = own ? locale : otherKey === "en" ? "en" : "zh-CN";
+            found = {
+              own,
+              writtenIn,
+              notes: {
+                intro: picked.introHtml ? null : picked.intro,
+                introHtml: picked.introHtml ?? null,
+                groups: picked.groups.map((group) => ({
+                  title: group.title,
+                  kind: group.kind,
+                  count: group.items.length,
+                  html: group.html ?? "",
+                  ...(group.html ? {} : { items: group.items }),
+                })),
+              },
+            };
+          }
+        }
+
+        const payload = {
+          updatedAt: feed.updatedAt,
+          hasEarlier: feed.releases.length > 1,
+          changelogUrl: `${feed.app.page}/blob/${feed.source.branch}/${feed.source.file}`,
+          release: newest
+            ? {
+                version: newest.version,
+                tag: newest.tag,
+                title: newest.title,
+                date: newest.date,
+                prerelease: newest.prerelease,
+                url: newest.url,
+              }
+            : null,
+          found,
+        };
+        return `export const latestChangelog = ${JSON.stringify(payload)};`;
+      }
+
+      return undefined;
+    },
+  };
+}
+
 /**
  * Has Vite transform the page's script and, through it, every module it brings, before the page is served.
- *
- * Tailwind makes the stylesheet from the class names it has seen in the modules that have gone by, so the
- * stylesheet a browser is handed is only as whole as the page Vite has already read. A page served drawn, with
- * its stylesheet linked, shows at once what the stylesheet has; reading the page here first is what makes
- * that whole. What has been read is kept, so it is the first page served that waits for it.
  */
 async function readThrough(environment: DevEnvironment, url: string, read = new Set<string>()) {
   if (read.has(url)) return;
@@ -64,25 +202,14 @@ async function readThrough(environment: DevEnvironment, url: string, read = new 
 
 /**
  * Pages that are drawn before they are served, in development too.
- *
- * The site that is built is drawn on the server (scripts/prerender.mjs): the page's HTML arrives whole, with
- * the stylesheet inside it, and the browser takes over what in it can change. A dev server serves an empty page
- * for the browser to draw instead, which is not the same thing at all: libraries that are not on the first
- * load's path are not there until they come, what is shown at first is whatever of the stylesheet has arrived,
- * and what is rendered while developing is rendered in the browser. This makes the dev server draw each page
- * the way the build does, from the server modules as they stand on disk, with the stylesheet inside it: what
- * is reviewed while developing is what is built.
  */
 function drawnPages(): Plugin {
   return {
     name: "earbuddy:drawn-pages",
     apply: "serve",
     configureServer(server) {
-      // The server half of the site, as Vite has it.
       const runner = createServerModuleRunner(server.environments.ssr);
 
-      // Reading a page through costs a few seconds the first time, while Vite reads everything the page is
-      // made of. This reads one through as soon as the server is up, so that the wait falls on no one.
       server.httpServer?.once("listening", () => {
         void runner.import("/src/entry.server.tsx").catch(() => undefined);
         void readThrough(server.environments.client, PAGES["/en"].script).catch(() => undefined);
@@ -94,7 +221,6 @@ function drawnPages(): Plugin {
         const standing: Standing | undefined = Object.hasOwn(PAGES, pathname)
           ? PAGES[pathname]
           : undefined;
-        // Anything else is Vite's to answer, unless a browser asks for a page that is not there.
         if (request.method !== "GET" || !request.headers.accept?.includes("text/html"))
           return next();
         if (!standing && (pathname.includes(".") || pathname.startsWith("/@"))) return next();
@@ -102,27 +228,21 @@ function drawnPages(): Plugin {
         const page = standing ?? PAGES["/"];
 
         try {
-          // The page's script and every module it brings, read through Vite before the page is served: its
-          // stylesheet is made from the class names in them.
           await readThrough(server.environments.client, page.script);
-          // The stylesheet as Vite has it now, with everything in it.
           const sheet = await server.environments.client
             .transformRequest(STYLESHEET + "?direct")
             .catch(() => null);
 
-          // Asked for anew each time: a file that has changed is drawn from as it stands.
-          const drawn = await runner.import<Drawing>("/src/entry.server.tsx");
-          // The template as Vite serves it: with its client, and its refresh preamble.
-          const shell = await server.transformIndexHtml(
-            address,
-            await readFile(entry(page.template), "utf8"),
-            address,
-          );
+          const [drawn, templateHtml, shotsRaw] = await Promise.all([
+            runner.import<Drawing>("/src/entry.server.tsx"),
+            readFile(entry(page.template), "utf8"),
+            readFile(SHOTS_JSON, "utf8"),
+          ]);
+          const shell = await server.transformIndexHtml(address, templateHtml, address);
+          const shotsManifest = JSON.parse(shotsRaw) as RawShotManifest;
+
           const html = namePage(
             drawPage({
-              // The stylesheet goes inside the page, as it does in the one that is built: the first frame is
-              // already styled. The page's script brings the same sheet and swaps it for its own copy in the
-              // same breath, which is what lets a change in it reach the page that is open.
               template: sheet
                 ? shell.replace(
                     "</head>",
@@ -131,9 +251,9 @@ function drawnPages(): Plugin {
                   )
                 : shell,
               page: kind,
-              // The address as the browser shows it, whole, as the router in the tree expects it.
               root: drawn.renderPage({ locale: page.locale, path: pathname }),
-              tail: drawn.renderAfter({ locale: page.locale, kind }),
+              tail: drawn.renderAfter(),
+              heroPreload: kind === "home" ? heroPreloadFor(shotsManifest, page.locale) : null,
             }),
             drawn.describePage(page.locale, kind),
           );
@@ -147,9 +267,6 @@ function drawnPages(): Plugin {
         }
       });
     },
-    // A change in the page's own code changes what is drawn for it, and only a page loaded again shows it:
-    // it loads the page again, drawn afresh, instead of patching the one that is open. A stylesheet changes
-    // the one that is open in place, and by the time it has, it is the same page.
     handleHotUpdate(context) {
       const { file } = context;
       if (file.includes("node_modules") || !/\.[cm]?[jt]sx?$/.test(file)) return;
@@ -159,18 +276,16 @@ function drawnPages(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), drawnPages()],
+  plugins: [slimData(), react(), tailwindcss(), drawnPages()],
   resolve: {
     alias: { "@": entry("./src") },
   },
-  // Two HTML entries, one per language: `/` in Chinese and `/en` in English. The page that matches no address
-  // is drawn into one of them, and each entry carries only its language's words.
+  // Two HTML entries, one per language: `/` in Chinese and `/en` in English. Each initial load carries only its
+  // language's words and changelog; switching language loads the other bundle dynamically without a page reload.
   input: { main: entry("./index.html"), en: entry("./en.html") },
   build: {
-    // Chrome and Edge 111, Firefox 114, and Safari 16.4, the oldest browsers Vite supports by default.
     target: "baseline-widely-available",
     modulePreload: {
-      // Every browser in that set loads ES modules. Preloading without the link is a speed-up, not a need.
       polyfill: false,
     },
   },

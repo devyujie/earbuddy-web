@@ -1,6 +1,8 @@
+import { useSyncExternalStore } from "react";
+
 import { BUILD_YEAR } from "@/data/build";
 import { SITE } from "@/data/site";
-import { BASENAMES, useI18n } from "@/i18n";
+import { localePath, useI18n } from "@/i18n";
 import { renderInline } from "@/lib/markdown";
 
 /** A link of the footer: where it leads, and — within the page that is open — where it goes (src/lib/place.ts). */
@@ -49,12 +51,16 @@ const COLUMNS: {
   },
 ];
 
+const noopSubscribe = () => () => {};
+const getClientYear = () => new Date().getFullYear();
+const getServerYear = () => BUILD_YEAR;
+
 /**
- * The end of the page. It is plain HTML: nothing in it changes under a pointer, so it is never hydrated.
+ * The end of the page. Updates in place alongside the rest of the page when the visitor switches language.
  */
 export function SiteFooter() {
   const { locale, t } = useI18n();
-  const year = BUILD_YEAR;
+  const year = useSyncExternalStore(noopSubscribe, getClientYear, getServerYear);
   const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
   return (
@@ -62,7 +68,7 @@ export function SiteFooter() {
       <div className="container-page py-12 sm:py-16">
         <div className="flex flex-col gap-10 md:flex-row md:justify-between">
           <a
-            href={BASENAMES[locale] || "/"}
+            href={localePath(locale)}
             data-place="top"
             className="flex h-11 w-fit items-center gap-2.5 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >

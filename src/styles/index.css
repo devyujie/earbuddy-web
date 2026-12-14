@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "shadcn/tailwind.css";
 
+@source not "../../scripts";
+@source not "../../docs";
+@source not "../../README.md";
+@source not "../data";
+
 /* ------------------------------------------------------------------------------------------------
  * Appearance
  *
@@ -449,54 +454,24 @@
   }
 
   /*
-   * Held for its place. A page that has a place to come back to — the one after a change of language — is kept
-   * from its first frame on by index.html, and let go by its script once it is where the page before it was
-   * (src/app/start.tsx). What is seen is the page arriving there as a fade, and never a move to it. While it is
-   * kept, what is on the page is #switching, which says that the page is coming.
+   * Screenshot frame: paints the active theme's tiny inline LQIP preview over its theme-matched average
+   * tint at byte 0 so neither light nor dark mode ever flashes a gray or white box before the full AVIF decodes.
    */
-  #root,
-  #root ~ * {
-    transition: opacity 200ms ease-out;
+  .shot-frame {
+    background-color: var(--shot-tint-light);
+    background-image: var(--shot-lqip-light);
+    background-size: cover;
+    background-position: center;
   }
-  html.held #root,
-  html.held #root ~ * {
-    opacity: 0;
-    visibility: hidden;
+  .dark .shot-frame,
+  [data-theme="dark"] .shot-frame {
+    background-color: var(--shot-tint-dark);
+    background-image: var(--shot-lqip-dark);
   }
-  #switching {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: none;
-    place-content: center;
-    justify-items: center;
-    gap: 0.875rem;
-    color: var(--label-2);
-    font-size: var(--text-body);
-    pointer-events: none;
-  }
-  html.held #switching {
-    display: grid;
-    animation: arriving 180ms ease-out both;
-  }
-  @keyframes arriving {
-    from {
-      opacity: 0;
-    }
-  }
-  /* The ring: a track that is not there, and a stroke going round it. */
-  #switching::before {
-    content: "";
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 2px solid var(--fill);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: turning 0.8s linear infinite;
-  }
-  @keyframes turning {
-    to {
-      transform: rotate(1turn);
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light, [data-theme="light"]) .shot-frame {
+      background-color: var(--shot-tint-dark);
+      background-image: var(--shot-lqip-dark);
     }
   }
 

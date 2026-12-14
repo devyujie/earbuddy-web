@@ -3,7 +3,7 @@ import { type ReactNode, useRef, useState } from "react";
 
 import { type Found } from "@/components/sections/changelog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { NOTE_KIND_ORDER } from "@/data/releases";
+import { NOTE_KIND_ORDER } from "@/data/changelog";
 import { LOCALE_NAMES, useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -80,9 +80,9 @@ type GroupOfNotes = Found["notes"]["groups"][number];
  * by the list's own markers — a list within an entry staying with it — for only some of them are shown at
  * first. Where they do not come apart as many as were written, the list is left whole, as one entry.
  */
-function entriesOf({ html, items }: GroupOfNotes): ReactNode[] {
+function entriesOf({ html, count, items }: GroupOfNotes): ReactNode[] {
   // The entries are the changelog's own Markdown, as HTML drawn when the notes were pulled.
-  if (!html) return items.map((entry, at) => <li key={at}>{entry}</li>);
+  if (!html) return (items ?? []).map((entry, at) => <li key={at}>{entry}</li>);
 
   const inside: string[] = [];
   let depth = 0;
@@ -96,7 +96,7 @@ function entriesOf({ html, items }: GroupOfNotes): ReactNode[] {
     }
   }
   const taken =
-    inside.length === items.length
+    inside.length === count
       ? inside
       : // The list as it was drawn, without the list around it.
         [html.replace(/^<ul class="ms-list">/, "").replace(/<\/ul>$/, "")];

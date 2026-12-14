@@ -21,7 +21,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { drawPage, namePage } from "./lib/draw-page.mjs";
+import { drawPage, heroPreloadFor, namePage } from "./lib/draw-page.mjs";
 
 /** @typedef {import("../src/i18n/index.tsx").Locale} Locale */
 /** @typedef {import("../src/entry.server.tsx").PageKind} PageKind */
@@ -99,6 +99,9 @@ const copiesOfHome = () => /** @type {[Locale, string][]} */ (Object.entries(HOM
 const { renderPage, renderAfter, describePage } = await import(
   pathToFileURL(path.join(ROOT, ".ssr", "entry.server.js")).href
 );
+const shotsManifest = JSON.parse(
+  await readFile(path.join(ROOT, "src", "data", "shots.json"), "utf8"),
+);
 
 /**
  * The links that say where the opening page is and which languages it comes in: the page in each language, and
@@ -173,7 +176,8 @@ async function writePage(template, page) {
     template,
     page: page.kind,
     root: renderPage({ locale: page.locale, path: page.path }),
-    tail: renderAfter({ locale: page.locale, kind: page.kind }),
+    tail: renderAfter(),
+    heroPreload: page.kind === "home" ? heroPreloadFor(shotsManifest, page.locale) : null,
   });
 
   if (page.kind !== "home") {

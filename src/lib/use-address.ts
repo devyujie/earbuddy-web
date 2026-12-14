@@ -1,11 +1,9 @@
 import { useLocation } from "react-router";
 
 /**
- * Whether the page open is this language's opening page, where the site's sections are.
- *
- * The address is given from the language's root on, so the opening page is the one at that root. Anywhere else
- * is another page, and a section of the opening page is reached from it by going to that page first.
+ * Whether the page open is the home page (`/` or `/en`), where the site's sections live.
  */
 export function useAtHome(): boolean {
-  return useLocation().pathname === "/";
+  const clean = useLocation().pathname.replace(/\/+$/, "") || "/";
+  return clean === "/" || clean === "/en";
 }

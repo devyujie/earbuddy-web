@@ -42,7 +42,9 @@ const LANGUAGES = ["zh", "en"];
 /** The suffix of each appearance's file: the light one has none. */
 const SUFFIX = { light: "", dark: "-dark" };
 /** Widths in CSS pixels. The sources are 1300 wide, so no picture is ever upscaled. */
-const WIDTHS = [640, 968, 1300];
+const WIDTHS = [480, 640, 968, 1300];
+/** Tiny inline preview width: ~150 bytes of WebP as a data URI, painted at byte 0 so no gray box ever flashes. */
+const LQIP_WIDTH = 32;
 
 /** Every shot the site shows: `home-zh.png`, which it shows as `home-zh-light`, and so on. */
 const SHOTS = PAGES.flatMap((page) =>
@@ -56,7 +58,7 @@ const SHOTS = PAGES.flatMap((page) =>
 
 /**
  * @typedef {{ avif: number, webp: number }} Encoded
- * @typedef {{ width: number, height: number, tint: string, files: Record<string, Encoded> }} Shot
+ * @typedef {{ width: number, height: number, tint: string, lqip: string, hash: string, files: Record<string, Encoded> }} Shot
  * @typedef {{ source?: string, widths?: number[], sources?: Record<string, string>, shots?: Record<string, Shot> }} Kept
  * @typedef {{ from?: string, owner: string, repo: string, ref: string }} Origin
  */
@@ -81,6 +83,38 @@ const digestOf = (bytes) =>
 
 /** What is written now: the file's content, or what it already says. @type {Map<string, Buffer>} */
 const written = new Map();
+
+/**
+ * Builds a ~150-byte WebP data URI for instant byte-0 painting before the full image decodes.
+ * @param {import("sharp").Sharp} image
+ */
+async function makeLqip(image) {
+  const buf = await image
+    .clone()
+    .resize({ width: LQIP_WIDTH })
+    .blur(0.5)
+    .webp({ quality: 28, effort: 6 })
+    .toBuffer();
+  return `data:image/webp;base64,${buf.toString("base64")}`;
+}
+
+/**
+ * Encodes a single width to both AVIF and WebP.
+ * @param {import("sharp").Sharp} image
+ * @param {string} id
+ * @param {number} width
+ * @returns {Promise<[number, Encoded]>}
+ */
+async function encodeWidth(image, id, width) {
+  const resized = image.clone().resize({ width });
+  const [avif, webp] = await Promise.all([
+    resized.clone().avif({ quality: 52, effort: 7, chromaSubsampling: "4:2:0" }).toBuffer(),
+    resized.clone().webp({ quality: 78, effort: 6, smartSubsample: true }).toBuffer(),
+  ]);
+  written.set(path.join(OUT, `${id}-${width}.avif`), avif);
+  written.set(path.join(OUT, `${id}-${width}.webp`), webp);
+  return [width, { avif: avif.length, webp: webp.length }];
+}
 
 /** The PNG of one screenshot: from the checkout `--from` names, otherwise from the app repository. @param {string} name @param {Origin} origin */
 async function readSource(name, origin) {
@@ -159,6 +193,7 @@ async function main() {
   };
   const force = args.includes("--force");
   const check = args.includes("--check");
+  const backfill = args.includes("--backfill");
 
   /** @type {Kept} */
   let kept = {};
@@ -195,38 +230,77 @@ async function main() {
   const sources = {};
 
   for (const { name, id } of SHOTS) {
+    if (backfill) {
+      const existing = kept.shots?.[id];
+      const digest = kept.sources?.[name];
+      if (!existing || !digest) {
+        throw new Error(`--backfill requires existing manifest entry for ${id}`);
+      }
+      sources[name] = digest;
+      const base = await readFile(path.join(OUT, `${id}-1300.webp`));
+      const image = sharp(base);
+      const lqip = existing.lqip || (await makeLqip(image));
+      const hash = digest.slice(0, 8);
+      /** @type {Record<string, Encoded>} */
+      const files = { ...existing.files };
+      const missingWidths = WIDTHS.filter((width) => !files[width]);
+      for (const [width, encoded] of await Promise.all(
+        missingWidths.map((target) => encodeWidth(image, id, target)),
+      )) {
+        files[width] = encoded;
+      }
+      shots[id] = {
+        width: existing.width,
+        height: existing.height,
+        tint: existing.tint,
+        lqip,
+        hash,
+        files,
+      };
+      log(
+        `backfill  ${id}: lqip ${lqip.length} chars${missingWidths.length ? `, added ${missingWidths.join(", ")}w` : ""}`,
+      );
+      continue;
+    }
+
     const png = await readSource(name, origin);
     const digest = digestOf(png);
     sources[name] = digest;
-    if (!force && kept.sources?.[name] === digest && kept.shots?.[id]) {
-      shots[id] = kept.shots[id];
+    const prev = kept.shots?.[id];
+    const complete =
+      prev &&
+      Boolean(prev.lqip) &&
+      Boolean(prev.hash) &&
+      WIDTHS.every((each) => Boolean(prev.files?.[each]));
+    if (!force && kept.sources?.[name] === digest && complete) {
+      shots[id] = prev;
       log(`same      ${name}`);
       continue;
     }
 
     const image = sharp(png);
-    const { width, height } = await image.metadata();
-    const { channels } = await image.stats();
+    const [{ width, height }, { channels }, lqip, encodedWidths] = await Promise.all([
+      image.metadata(),
+      image.stats(),
+      makeLqip(image),
+      Promise.all(WIDTHS.map((each) => encodeWidth(image, id, each))),
+    ]);
     /** @type {Record<string, Encoded>} */
-    const files = {};
-    for (const each of WIDTHS) {
-      const resized = image.clone().resize({ width: each });
-      const avif = await resized.clone().avif({ quality: 55, effort: 5 }).toBuffer();
-      const webp = await resized
-        .clone()
-        .webp({ quality: 80, effort: 5, smartSubsample: true })
-        .toBuffer();
-      written.set(path.join(OUT, `${id}-${each}.avif`), avif);
-      written.set(path.join(OUT, `${id}-${each}.webp`), webp);
-      files[each] = { avif: avif.length, webp: webp.length };
-    }
+    const files = Object.fromEntries(encodedWidths);
 
     // The one colour the picture averages, for where it goes until it has arrived.
     const tint = `rgb(${channels
       .slice(0, 3)
       .map((channel) => channel.mean.toFixed(0))
       .join(" ")})`;
-    shots[id] = { width: width ?? 1300, height: height ?? 900, tint, files };
+    shots[id] = {
+      width: width ?? 1300,
+      height: height ?? 900,
+      tint,
+      lqip,
+      hash: digest.slice(0, 8),
+      files,
+    };
     log(
       `${origin.from ? "read" : "fetched"}   ${name}, ${Math.round(png.length / 1024)} KB → AVIF at`,
       WIDTHS.map((each) => `${each}: ${Math.round((files[each]?.avif ?? 0) / 1024)} KB`).join(", "),

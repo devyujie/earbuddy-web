@@ -14,8 +14,9 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
     <script>
-      // Runs before anything is painted, as on the Chinese page; only the entry that follows is different.
-      (function (root, where) {
+      // Runs before anything is painted, as on the Chinese page: applies saved theme and preloads only the
+      // active theme's hero AVIF at byte 0.
+      (function (root, where, head) {
         root.className += " js";
         try {
           var saved = JSON.parse(localStorage.getItem("eb-preferences") || "null") || {};
@@ -24,32 +25,36 @@
             root.setAttribute("data-theme", appearance);
             root.classList.add(appearance);
           }
-          if (where.pathname === "/" && saved.locale === "en")
+          if (where.pathname === "/" && saved.locale === "en") {
             where.replace("/en" + where.search + where.hash);
-          // Where the page in the other language was left is kept for this one (src/lib/place.ts). Until the
-          // page's script has brought it there, nothing of it is shown, so that no move is seen (src/app/
-          // start.tsx lets it go). Should the script not come, the page is let go by itself rather than never.
-          var kept = JSON.parse(sessionStorage.getItem("eb-place") || "null");
-          if (kept) {
-            if (kept.for === where.pathname) {
-              root.classList.add("held");
-              setTimeout(function () {
-                root.classList.remove("held");
-              }, 3000);
-            } else {
-              sessionStorage.removeItem("eb-place");
+            return;
+          }
+          var hero = /*HERO_PRELOAD*/ null;
+          if (hero) {
+            var active =
+              appearance === "light" || appearance === "dark"
+                ? appearance
+                : window.matchMedia("(prefers-color-scheme: dark)").matches
+                  ? "dark"
+                  : "light";
+            var srcset = hero[active] || hero.light;
+            if (srcset) {
+              var link = document.createElement("link");
+              link.rel = "preload";
+              link.as = "image";
+              link.type = "image/avif";
+              link.fetchPriority = "high";
+              link.imageSrcset = srcset;
+              link.imageSizes = hero.sizes;
+              head.appendChild(link);
             }
           }
         } catch (error) {}
-      })(document.documentElement, location);
+      })(document.documentElement, location, document.head);
     </script>
     <script type="module" src="/src/entries/en.tsx"></script>
   </head>
   <body>
-    <!-- As on the Chinese page. -->
-    <div id="switching" role="status">
-      <p>Switching language, one moment.</p>
-    </div>
     <div id="root"></div>
   </body>
 </html>

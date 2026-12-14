@@ -5,15 +5,14 @@ import { HomePage } from "@/app/HomePage";
 import { NotFoundPage } from "@/app/NotFoundPage";
 
 /**
- * The site is one page in two languages. `App` is the layout around it, the bar and what is fixed to the
- * window; every other address shows the not-found page.
- *
- * It is rendered the same way in the browser (inside a router of its own) and by whoever draws the page before
- * it is served, so the two trees line up when the page hydrates.
+ * The site is one page in two languages: `/` (Chinese) and `/en` (English), both mounting `HomePage` so
+ * switching language updates in place without unmounting or refreshing the page. Every other address shows
+ * the not-found page.
  */
 const ROUTES = createRoutesFromElements(
   <Route element={<App />}>
     <Route id="home" path="/" element={<HomePage />} />
+    <Route id="home-en" path="/en" element={<HomePage />} />
     <Route id="not-found" path="*" element={<NotFoundPage />} />
   </Route>,
 );
@@ -23,11 +22,10 @@ export function AppRoutes() {
 }
 
 /**
- * Which page an address asks for, by the name its route was given.
- *
- * @param pathname The address as the browser shows it
- * @param basename The language it is read from the root of (`"/"`, or `"/en"`)
+ * Which page an address asks for: `"home"` for `/` and `/en`, `"not-found"` for everything else.
  */
-export function pageAt(pathname: string, basename: string) {
-  return matchRoutes(ROUTES, pathname, basename)?.at(-1)?.route.id;
+export function pageAt(pathname: string): "home" | "not-found" {
+  const clean = pathname.replace(/\/+$/, "") || "/";
+  const id = matchRoutes(ROUTES, clean)?.at(-1)?.route.id;
+  return id === "home" || id === "home-en" ? "home" : "not-found";
 }

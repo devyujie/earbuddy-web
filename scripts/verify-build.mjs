@@ -12,7 +12,7 @@
  * Exits with 1 and says what is wrong if any check fails.
  */
 
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -158,18 +158,30 @@ for (const [file, language] of pages) {
     `has a button for the rest of each kind of change, ${buttons}, and the rest kept in the page behind each`,
   );
 
-  // A page that has a place to come back to (after a change of language) is held back from its first frame until
-  // its script has brought it there — saying meanwhile that it is coming — so that no move is ever seen.
+  // Zero-refresh bilingual switching & zero-flash image loading:
+  // - No full-page reload blanking overlay (#switching / html.held).
+  // - Byte-0 theme-aware hero AVIF preload in <head> with versioned URLs.
+  // - Theme-matched LQIP + tint variables on every screenshot frame.
   const sheet = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
+  const headHtml = html.slice(0, html.indexOf("</head>"));
+  const shotLang = language === "en" ? "en" : "zh";
   check(
-    html.includes('root.classList.add("held")') &&
-      /html\.held #root[^{]*\{[^}]*visibility:hidden/.test(sheet) &&
-      /#root,#root ?~ ?\*\{transition:opacity[^}]*\}/.test(sheet) &&
-      /html\.held #switching\{[^}]*display:grid[^}]*\}/.test(sheet) &&
-      /html\.held #switching\{[^}]*animation:[^;}]*arriving/.test(sheet) &&
-      html.indexOf('<div id="switching" role="status">') !== -1 &&
-      html.indexOf('id="switching"') < html.indexOf('<div id="root"'),
-    "holds back, then fades in, a page that comes back to a place kept for it, and says meanwhile that it is coming",
+    !html.includes('id="switching"') && !html.includes('root.classList.add("held")'),
+    "switches language in place without a reload blanking screen",
+  );
+  check(
+    headHtml.includes(`home-${shotLang}-light-`) &&
+      headHtml.includes(`home-${shotLang}-dark-`) &&
+      headHtml.includes('link.rel = "preload"') &&
+      headHtml.includes('link.fetchPriority = "high"'),
+    "preloads only the active theme's hero AVIF at byte 0 in <head>",
+  );
+  check(
+    body.includes("--shot-lqip-light:url(") &&
+      body.includes("--shot-lqip-dark:url(") &&
+      body.includes("--shot-tint-dark:") &&
+      sheet.includes(".shot-frame"),
+    "paints theme-matched LQIP previews at byte 0 so neither theme flashes a gray or white box",
   );
 }
 
@@ -285,6 +297,19 @@ for (const file of ["index.html", "en.html", "404.html"]) {
     `${file} names only files that were built${missing ? ` (${missing} were not)` : ""}`,
   );
 }
+
+// Guard against accidentally bundling the 113 KB full releases history into the client JS.
+const assets = await readdir(path.join(DIST, "assets"));
+const jsFiles = assets.filter((name) => name.endsWith(".js"));
+let leakedHistory = false;
+for (const name of jsFiles) {
+  const code = await readFile(path.join(DIST, "assets", name), "utf8");
+  if (code.includes("EarBuddy 1.1.0")) leakedHistory = true;
+}
+check(
+  !leakedHistory,
+  "ships only the latest release's changelog in client JS (no historical feed)",
+);
 
 const failed = results.filter((result) => !result.ok).length;
 console.log(`\n${results.length - failed} of ${results.length} checks hold.`);

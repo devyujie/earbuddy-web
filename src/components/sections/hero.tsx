@@ -5,6 +5,7 @@ import { Shot } from "@/components/media/shot";
 import { RainbowButton } from "@/components/ui/rainbow-button";
 import { useI18n } from "@/i18n";
 import { renderInline } from "@/lib/markdown";
+import { HERO_SHOT_SIZES } from "@/lib/shot-preload";
 import { useRelease } from "@/stores/release";
 
 /** The page's opening: what EarBuddy is, the download, and the app's own home page. */
@@ -56,7 +57,7 @@ export function Hero() {
           page="home"
           alt={t("home.shot.alt")}
           priority
-          sizes="(min-width: 68rem) 63rem, 91vw"
+          sizes={HERO_SHOT_SIZES}
           className="shadow-[0_40px_90px_-40px_rgb(0_0_0/0.4)] ring-1 ring-separator sm:rounded-[1.75rem]"
         />
       </div>

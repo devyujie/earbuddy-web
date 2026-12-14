@@ -17,6 +17,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/zh-CN";
 import { renderInline } from "@/lib/markdown";
+import { CARD_SHOT_SIZES, HERO_SHOT_SIZES } from "@/lib/shot-preload";
 
 type Icon = LucideIcon;
 
@@ -83,7 +84,7 @@ export function ScreensSection() {
 
         <Reveal className="mx-auto mt-14 max-w-[56rem] sm:mt-20">
           <div className="rounded-3xl border border-separator bg-cell p-2 shadow-[0_30px_70px_-30px_rgb(0_0_0/0.3)] sm:p-3">
-            <Shot page="home" alt={t("home.shot.alt")} sizes="(min-width: 65rem) 56rem, 92vw" />
+            <Shot page="home" alt={t("home.shot.alt")} sizes={HERO_SHOT_SIZES} />
           </div>
         </Reveal>
 
@@ -109,7 +110,7 @@ export function ScreensSection() {
               <Shot
                 page={page}
                 alt={t(`${page}.shot.alt`)}
-                sizes="(min-width: 64rem) 27rem, (min-width: 40rem) 82vw, 92vw"
+                sizes={CARD_SHOT_SIZES}
                 className="mt-6 border border-separator shadow-[0_20px_50px_-24px_rgb(0_0_0/0.3)]"
               />
               <ul className="mt-7 flex flex-col gap-4">
