@@ -1,94 +1,94 @@
 {
-  "source": "devyujie/earbuddy@v1.2.1",
+  "source": "devyujie/earbuddy@v1.3.0",
   "widths": [640, 968, 1300],
   "sources": {
-    "home-zh.png": "427dab73538a4d549437be1d21720fc1d64d1f78",
-    "home-zh-dark.png": "1ffa9165caeb5e33de0609332113d36a5398efa7",
-    "home-en.png": "a6a31c832b65c87a377a967bb07556fc57ec3505",
-    "home-en-dark.png": "b6618621f8a18c5f8f1bb82e75ec3d0fca9cb690",
-    "devices-zh.png": "b0c2df613a6208b7ffa2a96cd7d41b82102ea3fa",
-    "devices-zh-dark.png": "dacf01a83db3ba5aa0bb2e5c139f717f231644ec",
-    "devices-en.png": "41acee8c47c57b8a1a6df1ab0d6108f4f37619d2",
-    "devices-en-dark.png": "e98c0d65622994077d382e23967770c501a8b169",
-    "settings-zh.png": "3a474c5e9de8bc2334b7184ade493842bc9a4fb5",
-    "settings-zh-dark.png": "bbe579407d278b8d92c9bc26ae35cda9db63c2f1",
-    "settings-en.png": "0344a035038ec6d0a7fe1b1c0e946e0f6b835d34",
-    "settings-en-dark.png": "177688b982a0d43fcedb29edafc64b97d415e6f6"
+    "home-zh.png": "cdf8069eeae917b20540692536723b18ddaf0394",
+    "home-zh-dark.png": "8eed8e0a87a5a76a268a2e7725397445225e96ab",
+    "home-en.png": "7a19b2aba4b49b25f8ee1b2d91dc875185aaf8ed",
+    "home-en-dark.png": "ce000c38e7a1c1dbf4d0d679ca9aca3f7e8690bb",
+    "devices-zh.png": "02175a57cc7c9ace941fe60bd09b2f0f672973b2",
+    "devices-zh-dark.png": "bee7427f0c53d709a28eea75111ad2cead6205ca",
+    "devices-en.png": "70d3d20c39ce075983623f44264f158740dcf40d",
+    "devices-en-dark.png": "4b784aee7e045167840bf42c6532f139f8939b85",
+    "settings-zh.png": "67ca3de9e37140a7ff1811d38c247d52d4191908",
+    "settings-zh-dark.png": "ea2da2dd760e36fd5e9905b1f14001cbb96bd125",
+    "settings-en.png": "e6dfc22127348fc327902b60c6750340e1a7a8c8",
+    "settings-en-dark.png": "3ea2ca81770b809e186e5244ca6f226d479b3c2d"
   },
   "shots": {
     "home-zh-light": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(238 242 239)",
+      "tint": "rgb(235 240 237)",
       "files": {
         "640": {
-          "avif": 9163,
-          "webp": 13624
+          "avif": 10411,
+          "webp": 15442
         },
         "968": {
-          "avif": 15040,
-          "webp": 23310
+          "avif": 16824,
+          "webp": 25870
         },
         "1300": {
-          "avif": 16316,
-          "webp": 32286
+          "avif": 18264,
+          "webp": 36476
         }
       }
     },
     "home-zh-dark": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(26 30 28)",
+      "tint": "rgb(27 32 29)",
       "files": {
         "640": {
-          "avif": 10058,
-          "webp": 15438
+          "avif": 11170,
+          "webp": 17434
         },
         "968": {
-          "avif": 15819,
-          "webp": 26008
+          "avif": 17780,
+          "webp": 28828
         },
         "1300": {
-          "avif": 17073,
-          "webp": 35116
+          "avif": 19036,
+          "webp": 40126
         }
       }
     },
     "home-en-light": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(238 242 239)",
+      "tint": "rgb(235 240 236)",
       "files": {
         "640": {
-          "avif": 9943,
-          "webp": 14822
+          "avif": 11116,
+          "webp": 16840
         },
         "968": {
-          "avif": 16510,
-          "webp": 25564
+          "avif": 18358,
+          "webp": 27724
         },
         "1300": {
-          "avif": 18077,
-          "webp": 35354
+          "avif": 20254,
+          "webp": 39598
         }
       }
     },
     "home-en-dark": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(26 30 28)",
+      "tint": "rgb(27 32 29)",
       "files": {
         "640": {
-          "avif": 10699,
-          "webp": 16672
+          "avif": 11878,
+          "webp": 18592
         },
         "968": {
-          "avif": 17483,
-          "webp": 28300
+          "avif": 19159,
+          "webp": 30530
         },
         "1300": {
-          "avif": 18540,
-          "webp": 37532
+          "avif": 20773,
+          "webp": 42842
         }
       }
     },
@@ -98,16 +98,16 @@
       "tint": "rgb(245 245 245)",
       "files": {
         "640": {
-          "avif": 5894,
-          "webp": 7050
+          "avif": 5798,
+          "webp": 6980
         },
         "968": {
-          "avif": 10832,
-          "webp": 13298
+          "avif": 10602,
+          "webp": 12932
         },
         "1300": {
-          "avif": 10122,
-          "webp": 19388
+          "avif": 9980,
+          "webp": 18906
         }
       }
     },
@@ -117,16 +117,16 @@
       "tint": "rgb(23 23 24)",
       "files": {
         "640": {
-          "avif": 6082,
-          "webp": 7296
+          "avif": 5986,
+          "webp": 7354
         },
         "968": {
-          "avif": 11011,
-          "webp": 13628
+          "avif": 10920,
+          "webp": 13336
         },
         "1300": {
-          "avif": 10052,
-          "webp": 19660
+          "avif": 9903,
+          "webp": 18940
         }
       }
     },
@@ -136,16 +136,16 @@
       "tint": "rgb(245 245 245)",
       "files": {
         "640": {
-          "avif": 6558,
-          "webp": 8488
+          "avif": 6494,
+          "webp": 8342
         },
         "968": {
-          "avif": 11467,
-          "webp": 14862
+          "avif": 11438,
+          "webp": 14680
         },
         "1300": {
-          "avif": 11624,
-          "webp": 20850
+          "avif": 11596,
+          "webp": 20734
         }
       }
     },
@@ -155,92 +155,92 @@
       "tint": "rgb(23 23 24)",
       "files": {
         "640": {
-          "avif": 6857,
-          "webp": 8714
+          "avif": 6766,
+          "webp": 8650
         },
         "968": {
-          "avif": 11685,
-          "webp": 14950
+          "avif": 11604,
+          "webp": 14930
         },
         "1300": {
-          "avif": 11234,
-          "webp": 21256
+          "avif": 11313,
+          "webp": 21132
         }
       }
     },
     "settings-zh-light": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(238 238 238)",
+      "tint": "rgb(235 235 235)",
       "files": {
         "640": {
-          "avif": 10686,
-          "webp": 12854
+          "avif": 11414,
+          "webp": 13062
         },
         "968": {
-          "avif": 19640,
-          "webp": 23374
+          "avif": 20902,
+          "webp": 24540
         },
         "1300": {
-          "avif": 20565,
-          "webp": 34400
+          "avif": 21508,
+          "webp": 36064
         }
       }
     },
     "settings-zh-dark": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(31 31 32)",
+      "tint": "rgb(35 35 36)",
       "files": {
         "640": {
-          "avif": 10960,
-          "webp": 13220
+          "avif": 11515,
+          "webp": 13158
         },
         "968": {
-          "avif": 19853,
-          "webp": 23502
+          "avif": 20605,
+          "webp": 24552
         },
         "1300": {
-          "avif": 19793,
-          "webp": 34348
+          "avif": 20996,
+          "webp": 35814
         }
       }
     },
     "settings-en-light": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(238 238 238)",
+      "tint": "rgb(235 235 235)",
       "files": {
         "640": {
-          "avif": 11862,
-          "webp": 14670
+          "avif": 12892,
+          "webp": 15432
         },
         "968": {
-          "avif": 20526,
-          "webp": 25878
+          "avif": 22174,
+          "webp": 26432
         },
         "1300": {
-          "avif": 22233,
-          "webp": 35730
+          "avif": 22971,
+          "webp": 38048
         }
       }
     },
     "settings-en-dark": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(31 31 32)",
+      "tint": "rgb(35 35 36)",
       "files": {
         "640": {
-          "avif": 12084,
-          "webp": 14984
+          "avif": 12990,
+          "webp": 15542
         },
         "968": {
-          "avif": 20834,
-          "webp": 25498
+          "avif": 21463,
+          "webp": 26262
         },
         "1300": {
-          "avif": 21221,
-          "webp": 35624
+          "avif": 22111,
+          "webp": 37348
         }
       }
     }
