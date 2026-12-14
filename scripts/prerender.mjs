@@ -13,9 +13,11 @@
  * Usage, after the two builds (see "build:site" in package.json):   node scripts/prerender.mjs
  */
 
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+import { drawPage } from "./lib/draw-page.mjs";
 
 /** @typedef {import("../src/i18n/index.tsx").Locale} Locale */
 /**
@@ -46,7 +48,6 @@ const LANGUAGES = {
   "zh-CN": { hreflang: "zh-Hans", path: "/" },
   en: { hreflang: "en", path: "/en" },
 };
-const LOCALES = /** @type {Locale[]} */ (Object.keys(LANGUAGES));
 /** The page a search engine sends a visitor whose languages are none of these: the English one. */
 const DEFAULT_PATH = "/en";
 
@@ -87,7 +88,7 @@ const jsonForScript = (value) => JSON.stringify(value).replaceAll("<", "\\u003c"
 /** A page's address on the site: by the site's address where it is known, and from the root where it is not. @param {string} pathname */
 const address = (pathname) => `${ORIGIN}${pathname}`;
 
-const { renderPage, renderTail, renderEarlierReleases, describePage } = await import(
+const { renderPage, renderTail, describePage } = await import(
   pathToFileURL(path.join(ROOT, ".ssr", "entry.server.js")).href
 );
 
@@ -151,23 +152,15 @@ function head(page, described) {
  */
 async function writePage(template, page) {
   const described = describePage(page.locale);
-  const root = renderPage({ locale: page.locale, path: page.path });
-  let html = template;
+  // The page, put together as the dev server puts it together too (lib/draw-page.mjs).
+  let html = drawPage({
+    template,
+    page: page.notFound ? "not-found" : "home",
+    root: renderPage({ locale: page.locale, path: page.path }),
+    tail: page.notFound ? "" : renderTail({ locale: page.locale }),
+  });
 
-  // The glass library's few rules come out of the tree and go to the <head>, where a stylesheet belongs.
-  const glass = /<style [^>]*data-href="liquid-glass"[^>]*>[\s\S]*?<\/style>/.exec(root)?.[0];
-  // Which page it is, said on the root for the script that takes the page over to check against the address.
-  const drawn = page.notFound ? "not-found" : "home";
-  html = html.replace(
-    '<div id="root"></div>',
-    () => `<div id="root" data-page="${drawn}">${root.replace(glass ?? "", "")}</div>`,
-  );
-  if (glass) html = html.replace("</head>", () => `${glass}\n  </head>`);
-  else if (!page.notFound) throw new Error("The download button's styles were not drawn.");
-
-  if (!page.notFound) {
-    html = html.replace("</body>", () => `${renderTail({ locale: page.locale })}\n</body>`);
-  } else {
+  if (page.notFound) {
     // The page is written into the Chinese home page's shell, which says of itself what the home page is.
     html = html
       .replace(
@@ -202,16 +195,6 @@ for (const { template } of PAGES) {
 }
 for (const page of PAGES) await writePage(templates[page.template] ?? "", page);
 
-// The releases before the newest, one file per language, fetched only if a visitor asks for them.
-await mkdir(path.join(DIST, "changelog"), { recursive: true });
-for (const locale of LOCALES) {
-  const json = renderEarlierReleases(locale);
-  await writeFile(path.join(DIST, "changelog", `${locale}.json`), json);
-  console.log(
-    `[prerender] changelog/${locale}.json ${(Buffer.byteLength(json) / 1024).toFixed(1)} KB, fetched on request`,
-  );
-}
-
 // What there is to list for a search engine depends on whether the site's address is known.
 await writeFile(
   path.join(DIST, "robots.txt"),
@@ -231,13 +214,13 @@ if (!ORIGIN) {
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
       '        xmlns:xhtml="http://www.w3.org/1999/xhtml">',
       // One entry per language, each naming all the languages the page comes in.
-      ...LOCALES.map((locale) =>
+      ...Object.values(LANGUAGES).map((language) =>
         [
           "  <url>",
-          `    <loc>${address(LANGUAGES[locale].path)}</loc>`,
+          `    <loc>${address(language.path)}</loc>`,
           ...Object.values(LANGUAGES).map(
-            (language) =>
-              `    <xhtml:link rel="alternate" hreflang="${language.hreflang}" href="${address(language.path)}"/>`,
+            (other) =>
+              `    <xhtml:link rel="alternate" hreflang="${other.hreflang}" href="${address(other.path)}"/>`,
           ),
           `    <xhtml:link rel="alternate" hreflang="x-default" href="${address(DEFAULT_PATH)}"/>`,
           "  </url>",

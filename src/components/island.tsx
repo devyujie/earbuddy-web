@@ -103,21 +103,16 @@ export function whenWorthIt<C extends object>(worthIt: () => boolean, load: Load
 }
 
 /**
- * For what is below the first screen, or would be a long moment's work on a slow device: the library comes the
- * first time the visitor does anything — scrolls, points, types, tabs in, touches — and not until then. That is
- * when they are on their way to it; a visitor who only reads is never made to wait for what they have not asked
- * for, and the markup already on the page stays.
+ * For what is below the first screen: the library comes the first time the visitor does anything — scrolls,
+ * points, types, tabs in, touches — and not until then. That is when they are on their way to it; a visitor
+ * who only reads is never made to wait for what they have not asked for, and the markup already on the page
+ * stays.
  *
- * @param worthIt Whether to come at all. Asked only once the moment has come, off the page's drawing: it can
- *   be work in itself (the glass asks the machine for a graphics context).
  * @param load Fetches the library.
  */
-export function whenReached<C extends object>(worthIt: () => boolean, load: Loader<C>): Loader<C> {
+export function whenReached<C extends object>(load: Loader<C>): Loader<C> {
   let started: Promise<Library<C>> | null = null;
   // One turn after the touch, so that the touch itself is answered before any long work starts.
-  const go = (): Promise<Library<C>> =>
-    firstTouch()
-      .then(idle)
-      .then(() => (worthIt() ? load() : never()));
+  const go = (): Promise<Library<C>> => firstTouch().then(idle).then(load);
   return () => (started ??= go());
 }

@@ -3,13 +3,11 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router";
 
 import { AppRoutes } from "@/app/routes";
-import { loadGlass } from "@/components/glass/glass-cta";
 import { loadTypewriter } from "@/components/hero/typed-tagline";
 import { prerenderIslands } from "@/components/island";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { TypingAnimation } from "@/components/magicui/typing-animation";
-import { ChangelogSection, ReleaseEntry } from "@/components/sections/changelog";
+import { ChangelogSection } from "@/components/sections/changelog";
 import { loadFaqList } from "@/components/sections/faq";
 import FaqList from "@/components/sections/faq-list";
 import TrayControls from "@/components/sections/tray-controls";
@@ -29,7 +27,6 @@ const WORDS: Record<Locale, Messages> = { "zh-CN": zhCN, en };
 
 /** Every island is drawn with the library it is hydrated with, and all of those are loaded above. */
 prerenderIslands([
-  [loadGlass, GlassButton],
   [loadTypewriter, TypingAnimation],
   [loadTrayControls, TrayControls],
   [loadFaqList, FaqList],
@@ -70,26 +67,6 @@ export function renderTail({ locale }: { locale: Locale }): string {
       </>,
     ),
   );
-}
-
-/**
- * Every release but the newest, drawn as the entries that follow it on the changelog's line: what the page
- * fetches when a visitor asks for earlier releases. The string is the whole of a small JSON file.
- */
-export function renderEarlierReleases(locale: Locale): string {
-  const [, ...earlier] = releaseFeed.releases;
-  return JSON.stringify({
-    html: renderToStaticMarkup(
-      inWords(
-        locale,
-        <>
-          {earlier.map((release) => (
-            <ReleaseEntry key={release.tag} release={release} locale={locale} open={false} />
-          ))}
-        </>,
-      ),
-    ),
-  });
 }
 
 const OG_LOCALE: Record<Locale, string> = { "zh-CN": "zh_CN", en: "en_US" };

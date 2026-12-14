@@ -1,7 +1,7 @@
 import { Slider } from "@base-ui/react/slider";
 import type { ReactNode } from "react";
 
-import { Segmented } from "@/components/ui/segmented";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { WARNING_LINE, useDemo, type TrayStyle } from "@/stores/demo";
@@ -48,6 +48,35 @@ function ChargeSlider({
   );
 }
 
+/**
+ * One choice out of a few, as tabs: a track with the choices side by side, each as wide as the others, and
+ * the one chosen lifted out of it in white (shadcn's Tabs, on Base UI, which moves between them with the
+ * arrow keys as well as with a pointer).
+ */
+function Choice<Value extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: Value;
+  onChange: (value: Value) => void;
+  options: readonly { value: Value; label: string }[];
+}) {
+  return (
+    <Tabs value={value} onValueChange={(next) => onChange(next as Value)}>
+      <TabsList aria-label={label} className="w-full">
+        {options.map((option) => (
+          <TabsTrigger key={option.value} value={option.value} className="flex-1 py-1.5">
+            {option.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
+  );
+}
+
 function Control({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div>
@@ -60,9 +89,9 @@ function Control({ label, children }: { label: ReactNode; children: ReactNode })
 /**
  * The demonstration's controls: the charge, the style of the icon, and the appearance of the taskbar.
  *
- * They are their own island, so Base UI's slider and toggle group are fetched once the page has settled and
- * not with it. Until then the controls are what they look like, and beside them the picture already says what
- * each of them does.
+ * They are their own island, so Base UI's slider and tabs are fetched once the visitor reaches for the page,
+ * and not with it. Until then the controls are what they look like, and beside them the picture already says
+ * what each of them does.
  */
 export default function TrayControls() {
   const { t } = useI18n();
@@ -72,7 +101,6 @@ export default function TrayControls() {
   const setStyle = useDemo((state) => state.setStyle);
   const setCharge = useDemo((state) => state.setCharge);
   const setTaskbar = useDemo((state) => state.setTaskbar);
-  const below = charge < WARNING_LINE;
 
   return (
     <div className="flex flex-col gap-7">
@@ -91,7 +119,7 @@ export default function TrayControls() {
             aria-live="polite"
             className={cn(
               "inline-flex items-center gap-1.5 font-medium transition-opacity duration-300",
-              below ? "text-warn-text" : "opacity-0",
+              charge < WARNING_LINE ? "text-warn-text" : "opacity-0",
             )}
           >
             <span className="size-1.5 rounded-full bg-warn-text" />
@@ -101,8 +129,8 @@ export default function TrayControls() {
       </fieldset>
 
       <Control label={t("tray.style")}>
-        <Segmented
-          aria-label={t("tray.style")}
+        <Choice
+          label={t("tray.style")}
           value={style}
           onChange={setStyle}
           options={STYLES.map((value) => ({ value, label: t(`tray.style.${value}`) }))}
@@ -110,8 +138,8 @@ export default function TrayControls() {
       </Control>
 
       <Control label={t("tray.taskbar")}>
-        <Segmented
-          aria-label={t("tray.taskbar")}
+        <Choice
+          label={t("tray.taskbar")}
           value={taskbar}
           onChange={setTaskbar}
           options={APPEARANCES.map((value) => ({ value, label: t(`tray.taskbar.${value}`) }))}

@@ -80,7 +80,10 @@ for (const [file, language] of pages) {
     !/\.(jpg|jpeg|png)"[^>]*>[\s\S]*<\/picture>/.test(body),
     "ships no PNG or JPEG screenshot (they are AVIF and WebP only)",
   );
-  check(body.includes('loading="lazy"'), "loads its pictures lazily");
+  check(
+    body.includes('loading="lazy"') && /fetchpriority="high"/i.test(body),
+    "loads its pictures lazily, the one on the opening screen first of all",
+  );
   check(/<h1[^>]*>[^<]{4,}<\/h1>/.test(body), "has its headline");
   check(
     Boolean(installer) && body.includes(`href="${installer?.url}"`),
@@ -96,8 +99,13 @@ for (const [file, language] of pages) {
     "shows the repository's mark, not only a link",
   );
   check(
-    body.includes("data-changelog-more") && !body.includes("EarBuddy 1.1.0"),
-    "keeps the earlier releases out of the page, behind their button",
+    (body.match(/<a [^>]*class="rainbow [^>]*>/g) ?? []).length === 2,
+    "has its download in the rainbow button, on the opening and at the download",
+  );
+  check(!/glass/i.test(body), "carries no Liquid Glass");
+  check(
+    body.includes('class="ms-list"') && !body.includes("EarBuddy 1.1.0"),
+    "shows the newest release's notes, styled, and no earlier release",
   );
   check(html.includes("application/ld+json"), "says what the app is, for search engines");
   check(html.includes('name="description"'), "has a description");
@@ -175,19 +183,6 @@ check(
     ),
   "and its bar leads home first, to where the sections are",
 );
-
-for (const name of ["zh-CN", "en"]) {
-  const file = path.join(DIST, "changelog", `${name}.json`);
-  try {
-    const history = JSON.parse(await readFile(file, "utf8"));
-    check(
-      typeof history.html === "string" && history.html.includes("<li"),
-      `changelog/${name}.json holds the earlier releases`,
-    );
-  } catch {
-    check(false, `changelog/${name}.json is missing`);
-  }
-}
 
 // A page depends on nothing that has to be running: every file it names from its own site was built. (A place
 // in a page, `/#features`, is no file of its own.)

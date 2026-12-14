@@ -4,10 +4,7 @@ import { useI18n } from "@/i18n";
 import { renderInline } from "@/lib/markdown";
 
 /** The list of questions, and Base UI's accordion with it: below the first screen, so fetched when reached for. */
-export const loadFaqList = whenReached(
-  () => true,
-  () => import("@/components/sections/faq-list"),
-);
+export const loadFaqList = whenReached(() => import("@/components/sections/faq-list"));
 
 const FaqList = createIsland(loadFaqList, (List) => <List />);
 

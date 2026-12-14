@@ -17,6 +17,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 import { parseChangelog } from "./lib/parse-changelog.mjs";
+import { undrawn } from "./lib/undrawn.mjs";
 
 const SOURCE = { owner: "devyujie", repo: "earbuddy", file: "CHANGELOG.md" };
 /** Hot-update packages are published as their own releases; the site offers the installers only. */
@@ -176,9 +177,11 @@ async function main() {
   const data = { ...summary, releases };
 
   // The timestamp follows the content: a run that finds nothing new leaves the files, and the history, alone.
+  // Neither is what the file holds that this script did not write: the notes' HTML, drawn into it afterwards
+  // by scripts/render-notes.mjs, is no sign that the app has changed.
   const content = JSON.stringify(data);
   const { updatedAt: _updatedAt, ...previousContent } = existing ?? {};
-  const changed = JSON.stringify(previousContent) !== content;
+  const changed = JSON.stringify(undrawn(previousContent)) !== content;
 
   if (CHECK) {
     log(

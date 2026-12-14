@@ -62,10 +62,7 @@ export function TypedTagline({
       {/* Each is in the same cell: whichever is showing sets the line, and the other takes no room. */}
       <span className="typed-static [grid-area:1/1]">{phrases[0]}</span>
       {/* What types is for the eye, and changes from moment to moment; the list after it says the same once. */}
-      <span
-        aria-hidden="true"
-        className="typed-live [grid-area:1/1] [&>span]:inline-block [&>span]:whitespace-nowrap"
-      >
+      <span aria-hidden="true" className="typed-live [grid-area:1/1]">
         {still ? null : <TypeWriter phrases={phrases} />}
       </span>
       <span className="sr-only [grid-area:1/1]">{phrases.join("; ")}</span>

@@ -9,7 +9,7 @@
     "builtin": true,
     "browser": true
   },
-  "ignorePatterns": ["dist/**", ".ssr/**", "src/components/liquid-glass/**"],
+  "ignorePatterns": ["dist/**", ".ssr/**"],
   "rules": {
     "no-alert": "error",
     "no-console": [

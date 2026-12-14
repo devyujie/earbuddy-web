@@ -1,6 +1,20 @@
 {
-  "source": "devyujie/earbuddy@v1.2.1",
+  "source": "devyujie/earbuddy@dev",
   "widths": [640, 968, 1300],
+  "sources": {
+    "home-zh.png": "427dab73538a4d549437be1d21720fc1d64d1f78",
+    "home-zh-dark.png": "1ffa9165caeb5e33de0609332113d36a5398efa7",
+    "home-en.png": "a6a31c832b65c87a377a967bb07556fc57ec3505",
+    "home-en-dark.png": "b6618621f8a18c5f8f1bb82e75ec3d0fca9cb690",
+    "devices-zh.png": "b0c2df613a6208b7ffa2a96cd7d41b82102ea3fa",
+    "devices-zh-dark.png": "dacf01a83db3ba5aa0bb2e5c139f717f231644ec",
+    "devices-en.png": "41acee8c47c57b8a1a6df1ab0d6108f4f37619d2",
+    "devices-en-dark.png": "e98c0d65622994077d382e23967770c501a8b169",
+    "settings-zh.png": "3a474c5e9de8bc2334b7184ade493842bc9a4fb5",
+    "settings-zh-dark.png": "bbe579407d278b8d92c9bc26ae35cda9db63c2f1",
+    "settings-en.png": "0344a035038ec6d0a7fe1b1c0e946e0f6b835d34",
+    "settings-en-dark.png": "177688b982a0d43fcedb29edafc64b97d415e6f6"
+  },
   "shots": {
     "home-zh-light": {
       "width": 1300,

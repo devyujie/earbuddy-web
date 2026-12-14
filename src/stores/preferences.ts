@@ -38,7 +38,7 @@ export function resolvedAppearance(): Appearance {
 }
 
 /**
- * Puts a choice on `<html>`, where the stylesheet and the glass components read it: the `.dark` class, which
+ * Puts a choice on `<html>`, where the stylesheet reads it: the `.dark` class, which
  * Tailwind's `dark:` follows, and `data-theme`, which the stylesheet's colours follow. Without a choice
  * (`null`) both are removed, so the page follows the system.
  */

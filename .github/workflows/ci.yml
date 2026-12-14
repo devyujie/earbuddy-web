@@ -37,6 +37,10 @@ jobs:
       - name: Contrast of every text on every surface it sits on
         run: npm run check:contrast
 
+      # The notes travel with their HTML, which is drawn when they are pulled; none may be missing or stale.
+      - name: The release notes in the data are drawn
+        run: node scripts/render-notes.mjs && git diff --quiet -- src/data/releases.json
+
       # Given an address, the build does what it does on Vercel: every page says where it is.
       - name: Build and pre-render the pages, which are looked over as soon as they are
         env:

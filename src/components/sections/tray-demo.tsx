@@ -9,11 +9,8 @@ import { WARNING_LINE, useDemo, type TrayStyle } from "@/stores/demo";
 type Appearance = "dark" | "light";
 const FEATURES = ["which", "device", "reading"] as const;
 
-/** The demonstration's controls, Base UI's slider and toggles with them: fetched when reached for. */
-export const loadTrayControls = whenReached(
-  () => true,
-  () => import("@/components/sections/tray-controls"),
-);
+/** The demonstration's controls, with Base UI's slider and tabs: fetched when reached for. */
+export const loadTrayControls = whenReached(() => import("@/components/sections/tray-controls"));
 
 /**
  * The tray icon on the app's own 16-unit grid: the charge as a number, as a battery, or as signal bars. All

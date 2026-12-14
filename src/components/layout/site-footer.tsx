@@ -104,15 +104,6 @@ export function SiteFooter() {
             {" · "}
             {t("footer.icons")}
           </p>
-          <p>
-            <a
-              href="https://thenounproject.com/icon/airpods-pro-6389827"
-              {...external}
-              className="link"
-            >
-              {t("footer.credit")}
-            </a>
-          </p>
           {/* The last line of the page: who holds the copyright, and the year it is being read in. */}
           <p className="mt-2 text-label tabular-nums">
             © <span data-year>{year}</span> {t("footer.rights", { owner: SITE.author.name })}

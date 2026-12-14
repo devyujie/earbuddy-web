@@ -7,15 +7,22 @@ export interface Asset {
   size: number;
 }
 
-/** A group of changelog entries under one heading, such as "New Features". */
+/**
+ * A group of changelog entries under one heading, such as "New Features". `items` is the Markdown as the app
+ * wrote it and `html` the same as the site shows it, rendered when the notes were pulled
+ * (scripts/render-notes.mjs).
+ */
 export interface NoteGroup {
   title: string | null;
   kind: "features" | "improvements" | "fixes" | "chores" | "other" | string;
   items: string[];
+  html: string;
 }
 
 export interface Notes {
   intro: string | null;
+  /** The introduction as HTML; null where there is none or it could not be rendered. */
+  introHtml: string | null;
   groups: NoteGroup[];
 }
 

@@ -18,8 +18,10 @@ export interface Shot {
 
 /** Written by scripts/optimize-images.mjs. */
 export interface ShotManifest {
-  /** The app revision the screenshots were taken from. */
+  /** Where the screenshots were taken from: the app repository, and the branch read. */
   source: string;
+  /** Each source picture's digest, the way git keeps it: how a later run tells whether it has changed. */
+  sources: Record<string, string>;
   widths: number[];
   /** By `{page}-{zh|en}-{light|dark}`. */
   shots: Record<string, Shot | undefined>;

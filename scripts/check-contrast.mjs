@@ -106,7 +106,7 @@ const SURFACES = ["bg", "bg-grouped", "bg-cell", "bg-elevated"];
  * The texts, and what each sits on. A colour written out rather than named is written out that way in the
  * stylesheet too, as the white on the download band is.
  *
- * @type {{ ink: string, on: string[] | "band", what: string }[]}
+ * @type {{ ink: string, on: string[] | "band" | "card", what: string }[]}
  */
 const TEXTS = [
   { ink: "label", on: SURFACES, what: "text" },
@@ -115,8 +115,8 @@ const TEXTS = [
   { ink: "charge-text", on: SURFACES, what: "a charge, said as a status" },
   { ink: "warn-text", on: SURFACES, what: "a warning, said as a status" },
   { ink: "fix", on: SURFACES, what: "a fix, said as a status" },
-  { ink: "#ffffff", on: ["accent-fill"], what: "the label of the primary button" },
-  { ink: "#1d1d1f", on: ["#ffffff"], what: "the label of the glass button on the download band" },
+  { ink: "#ffffff", on: ["accent-fill"], what: "the label of the link that skips to the content" },
+  { ink: "button-ink", on: ["button-body"], what: "the label of the download button" },
   { ink: "#ffffff", on: "band", what: "the text of the download band" },
   { ink: "rgba(255,255,255,0.9)", on: "band", what: "fine print on the download band" },
   {
@@ -127,11 +127,35 @@ const TEXTS = [
   {
     ink: "rgba(255,255,255,0.75)",
     on: "band",
-    what: "the eyebrow and the column headings on the download band",
+    what: "the fine print on the download band",
   },
-  // A choice of the segmented control that is not the chosen one: over the track, over the page beneath.
-  { ink: "label", on: ["track over bg-grouped", "track over bg-cell"], what: "a choice not taken" },
+  // The band's card of details: the band with a tenth of white laid over it.
+  { ink: "#ffffff", on: "card", what: "the details on the download band" },
+  { ink: "rgba(255,255,255,0.9)", on: "card", what: "the names of the details, and their asides" },
+  // A tab of the tray demonstration that is not the chosen one: its name over the track, over the page beneath.
+  { ink: "label-2", on: ["fill-2 over bg-grouped"], what: "a choice not taken" },
 ];
+
+/** The band under its card: one stop with white laid over it. @param {[number, number, number, number]} stop */
+const carded = (stop) => blended([255, 255, 255, 0.1], stop);
+
+/**
+ * A surface as it ends up. A translucent one is written `fill-2 over bg-grouped`: its colour laid over the
+ * surface beneath it.
+ *
+ * @param {string} surface
+ * @param {Record<string, string>} tokens
+ * @returns {[number, number, number, number]}
+ */
+function groundOf(surface, tokens) {
+  const over = surface.indexOf(" over ");
+  const name = over === -1 ? surface : surface.slice(0, over);
+  const colour = colourOf(tokens[name] ?? name, tokens);
+  return blended(
+    colour,
+    over === -1 ? [255, 255, 255, 1] : groundOf(surface.slice(over + 6), tokens),
+  );
+}
 
 /** @type {string[]} */
 const failures = [];
@@ -144,22 +168,19 @@ for (const [appearance, tokens] of /** @type {[string, Record<string, string>][]
   console.log(`\n${appearance}`);
   for (const { ink, on, what } of TEXTS) {
     const front = colourOf(tokens[ink] ?? ink, tokens);
-    for (const surface of on === "band" ? band : on) {
-      /** @type {[number, number, number, number]} */
-      let ground;
-      if (surface.startsWith("track over ")) {
-        ground = blended(
-          colourOf(tokens["segment-track"], tokens),
-          colourOf(tokens[surface.slice(11)], tokens),
-        );
-      } else {
-        ground = colourOf(tokens[surface] ?? surface, tokens);
-      }
+    /** @type {[string, [number, number, number, number]][]} */
+    const grounds =
+      on === "band"
+        ? band.map((hex) => [hex, colourOf(hex, tokens)])
+        : on === "card"
+          ? band.map((hex) => [`${hex} under the card`, carded(colourOf(hex, tokens))])
+          : on.map((name) => [name, groundOf(name, tokens)]);
+    for (const [surface, ground] of grounds) {
       const ratio = contrast(blended(front, ground), ground);
       checked++;
       const holds = ratio >= FLOOR;
       console.log(
-        `  ${holds ? "ok  " : "LOW "} ${ratio.toFixed(2).padStart(5)}:1  ${`${ink} on ${surface}`.padEnd(36)} ${what}`,
+        `  ${holds ? "ok  " : "LOW "} ${ratio.toFixed(2).padStart(5)}:1  ${`${ink} on ${surface}`.padEnd(40)} ${what}`,
       );
       if (!holds) {
         failures.push(

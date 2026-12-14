@@ -12,16 +12,18 @@ interface ShotProps {
   /** How wide the picture is shown, for the browser to choose one of its widths. */
   sizes: string;
   className?: string;
+  /** For the one on the opening screen: asked for ahead of everything else that is still to come. */
+  priority?: boolean;
 }
 
 /**
  * A screenshot of the app, in the language of this page and in the page's appearance.
  *
  * The light and the dark version are both in the markup and the stylesheet shows one, so a theme change swaps
- * them with no script. Both are lazy, and the one that is hidden is never fetched. Each is offered as AVIF
- * with WebP behind it, at three widths.
+ * them with no script. Both are lazy, so the one that is hidden is never fetched; the one that opens the page
+ * is asked for first among what is visible. Each is offered as AVIF with WebP behind it, at three widths.
  */
-export function Shot({ page, alt, sizes, className }: ShotProps) {
+export function Shot({ page, alt, sizes, className, priority = false }: ShotProps) {
   const { locale } = useI18n();
   const language = locale === "en" ? "en" : "zh";
   const light = shots.shots[`${page}-${language}-light`];
@@ -60,6 +62,7 @@ export function Shot({ page, alt, sizes, className }: ShotProps) {
               height={light.height}
               alt={alt}
               loading="lazy"
+              fetchPriority={priority ? "high" : undefined}
               decoding="async"
               className="h-auto w-full"
             />

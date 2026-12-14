@@ -3,16 +3,15 @@
 Some of the code in this repository began elsewhere, under the MIT License. It is used here, and changed, under
 its terms:
 
-- `src/components/liquid-glass/` is from [liquid-glass](https://github.com/bilalgursen/liquid-glass).
 - `src/components/magicui/` is from [Magic UI](https://magicui.design): its `animated-theme-toggler` and
   `typing-animation`.
-- `src/components/ui/` is from [shadcn/ui](https://ui.shadcn.com), on Base UI.
+- `src/components/ui/rainbow-button.tsx` and its `.rainbow` rules in `src/styles/index.css` follow Magic UI's
+  [rainbow button](https://magicui.design/docs/components/rainbow-button).
+- `src/components/ui/` otherwise is from [shadcn/ui](https://ui.shadcn.com), on Base UI.
 
-The three carry the same license, each with its own copyright line.
+The two carry the same license, each with its own copyright line.
 
 ## MIT License
-
-Copyright (c) 2026 Bilal Abdullah Gürşen — liquid-glass
 
 Copyright (c) Magic UI — Magic UI
 

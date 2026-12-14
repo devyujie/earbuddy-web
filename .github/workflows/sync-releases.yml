@@ -1,15 +1,22 @@
-name: Sync releases
+name: Pull from the app
 
-# Keeps the site's copy of the app's releases up to date. Every six hours it reads the app's CHANGELOG.md and
-# its GitHub Releases, rewrites src/data/releases.json and latest.json if anything changed, and commits that.
-# The commit is what updates the site: Vercel builds and deploys each change to main.
+# Keeps the site up to date with the EarBuddy app's repository (devyujie/earbuddy), on its default branch:
 #
-# Nothing new, no commit, no build. The script needs no packages, so nothing is installed.
+# - the changelog (CHANGELOG.md) and the releases on GitHub with their download files: src/data/releases.json
+#   and latest.json, the notes drawn into the HTML the page shows (scripts/render-notes.mjs);
+# - the screenshots under assets/promo, brought into public/shots in the shapes the site uses
+#   (scripts/optimize-images.mjs).
+#
+# It runs three times a day — 08:00, 13:00 and 22:00 by the clock of China — and by hand. Whatever has changed
+# is committed, and the commit is what updates the site: Vercel builds and deploys each change to main.
+#
+# Nothing new, no commit, and nothing is installed: the packages are installed only when there is a note to
+# draw or a picture to encode.
 
 on:
   schedule:
-    # Every six hours, seventeen minutes past, when the scheduled runners are least busy.
-    - cron: "17 */6 * * *"
+    # GitHub keeps time by UTC: 00:00, 05:00 and 14:00 there are 08:00, 13:00 and 22:00 in China.
+    - cron: "0 0,5,14 * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,29 +29,62 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          cache: npm
 
       - name: Read the app's changelog and releases
         run: node scripts/sync-releases.mjs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: See what there is to draw and to encode
+        id: todo
+        shell: bash
+        run: |-
+          notes=false
+          shots=false
+          if ! git diff --quiet -- src/data/releases.json; then notes=true; fi
+          if ! node scripts/optimize-images.mjs --check; then shots=true; fi
+          echo "notes=${notes}" >> "$GITHUB_OUTPUT"
+          echo "shots=${shots}" >> "$GITHUB_OUTPUT"
+
+      - name: Install
+        if: steps.todo.outputs.notes == 'true' || steps.todo.outputs.shots == 'true'
+        run: npm ci
+
+      - name: Draw the notes
+        if: steps.todo.outputs.notes == 'true'
+        run: node scripts/render-notes.mjs
+
+      # A shot that cannot be brought over must not hold back the changelog: it is tried again next time.
+      - name: Bring the screenshots over
+        if: steps.todo.outputs.shots == 'true'
+        continue-on-error: true
+        run: node scripts/optimize-images.mjs
 
       - name: Commit what changed
+        shell: bash
         run: |-
-          if git diff --quiet -- src/data; then
+          if git diff --quiet -- src/data public/shots; then
             echo "Nothing new."
             exit 0
           fi
-          version="$(node -p "require('./src/data/latest.json').latest.version")"
+          if git diff --quiet -- src/data/releases.json src/data/latest.json; then
+            message="chore(images): bring over the app's screenshots"
+          else
+            version="$(node -p "require('./src/data/latest.json').latest.version")"
+            message="chore(releases): sync to v${version}"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/releases.json src/data/latest.json
-          git commit -m "chore(releases): sync to v${version}"
+          git add src/data/releases.json src/data/latest.json src/data/shots.json public/shots
+          git commit -m "$message"
           git push
-          echo "Committed v${version}."
+          echo "Committed: $message"
