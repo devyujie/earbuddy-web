@@ -7,7 +7,7 @@ import { renderInline } from "@/lib/markdown";
 import { WARNING_LINE, useDemo, type TrayStyle } from "@/stores/demo";
 
 type Appearance = "dark" | "light";
-const FEATURES = ["which", "device", "reading"] as const;
+const FEATURES = ["notify", "device", "reading"] as const;
 
 /** The demonstration's controls, with Base UI's slider and tabs: fetched when reached for. */
 export const loadTrayControls = whenReached(() => import("@/components/sections/tray-controls"));

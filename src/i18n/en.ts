@@ -54,9 +54,9 @@ export const en: Record<MessageKey, string> = {
   "tray.toast.title": "EarBuddy",
   "tray.toast.body": "Charge at {level}%, under the warning line.",
 
-  "tray.feature.which.title": "Lowest or average",
-  "tray.feature.which.text":
-    "The average by default; with earbuds that report each side, the lowest of the two can be shown instead.",
+  "tray.feature.notify.title": "A notification under the line.",
+  "tray.feature.notify.text":
+    "Under the warning line the icon turns red, and can post a Windows notification as well; again only after a charge or a disconnect.",
   "tray.feature.device.title": "Automatic, or pinned",
   "tray.feature.device.text":
     "It follows the device that is connected, or one can be pinned, and **the icon goes faint** while it is away.",
@@ -65,26 +65,27 @@ export const en: Record<MessageKey, string> = {
     "Connected with nothing to read, it is a **green earbud**; with nothing connected, it goes faint.",
 
   "screens.eyebrow": "Screens",
-  "screens.title": "Three pages. Nothing to learn.",
+  "screens.title": "Every page. Nothing to learn.",
   "screens.lead": "Real screenshots, in this page's appearance.",
 
   "home.feature.ring.title": "The charge drawn as a ring.",
   "home.feature.ring.text":
     "Each time the page opens, the ring sweeps round from nothing to the charge.",
+  "home.feature.volume.title": "The earbuds' volume, in bars.",
+  "home.feature.volume.text":
+    "The sound on its way to them is drawn as 24 bars, low notes left and high ones right; they turn yellow when loud, and the microphone is never touched.",
   "home.feature.drag.title": "The earbud in the ring can be dragged.",
   "home.feature.drag.text": "Pull it any way; let go, and it springs back to the middle.",
   "home.feature.usage.title": "How long they were used is kept.",
   "home.feature.usage.text":
     "The time connected adds up by day, and a year of it is drawn as a heatmap.",
-  "home.feature.local.title": "The record stays on this computer.",
-  "home.feature.local.text":
-    "It is kept with the settings in the app's data folder, and is still there after a reinstall.",
   "home.shot.alt":
-    "EarBuddy's home page: the charge ring, and a year of use as a heatmap under it.",
+    "EarBuddy's home page: the charge ring at the left, the earbuds' volume beside it, and a year of use as a heatmap under it.",
 
   "devices.title": "Every earbud, in one row.",
   "devices.feature.row.text": "Connected or not, its charge, and when it was last connected.",
-  "devices.feature.detail.text": "Press “Details” to see where Windows keeps its charge.",
+  "devices.feature.empty.text":
+    "With none paired, the page is one line in the middle: “No devices connected yet”.",
   "devices.shot.alt":
     "EarBuddy's Devices page: the earbuds paired with this computer, each with its connection and when it was last connected.",
 
@@ -109,7 +110,7 @@ export const en: Record<MessageKey, string> = {
     "The record and the settings stay here; the network is used for one thing, checking for updates.",
   "values.feature.update.title": "It updates itself.",
   "values.feature.update.text":
-    "A look when it starts and every six hours after; most updates need no reinstall.",
+    "A look when it starts and every three hours after; most updates need no reinstall.",
 
   "download.title": "Put EarBuddy in your taskbar.",
   "download.lead": "Installs per user, with no administrator rights.",

@@ -51,30 +51,32 @@ export const zhCN = {
   "tray.toast.title": "EarBuddy",
   "tray.toast.body": "电量 {level}%，低于提醒线。",
 
-  "tray.feature.which.title": "最低或平均",
-  "tray.feature.which.text": "默认显示平均电量；设备分开上报左右耳时，可改成最低的那块。",
+  "tray.feature.notify.title": "低了，通知一条。",
+  "tray.feature.notify.text":
+    "电量降到提醒线时，图标变红，还可以发一条 Windows 通知；充电或断开后才会再次通知。",
   "tray.feature.device.title": "自动跟随，或固定",
   "tray.feature.device.text": "默认跟随当前连接的设备，也可以固定一台，它离线时**图标变淡**。",
   "tray.feature.reading.title": "没读数也看得出来",
   "tray.feature.reading.text": "已连接但没有读数时是**绿色耳机**，未连接时变淡。",
 
   "screens.eyebrow": "界面",
-  "screens.title": "三个页面，不用学。",
+  "screens.title": "每个页面，都不用学。",
   "screens.lead": "真实截图，跟随页面的深浅色。",
 
   "home.feature.ring.title": "电量画成环。",
   "home.feature.ring.text": "回到首页时，环从空转到当前的电量。",
+  "home.feature.volume.title": "连上耳机，右边多出音量。",
+  "home.feature.volume.text":
+    "正在播放的声音画成 24 根竖条，低音在左、高音在右，偏响时变黄；不碰麦克风。",
   "home.feature.drag.title": "环里的耳机可以拖。",
   "home.feature.drag.text": "往任意方向拖出去，松手后弹回中间。",
   "home.feature.usage.title": "用了多久，都有记录。",
   "home.feature.usage.text": "连接时长按天累加，一年的使用画成热力图。",
-  "home.feature.local.title": "记录只存在本机。",
-  "home.feature.local.text": "和设置一起放在应用的数据目录里，卸载重装也还在。",
-  "home.shot.alt": "EarBuddy 首页：平均电量环，下方是一年的使用记录。",
+  "home.shot.alt": "EarBuddy 首页：左边是电量环，右边是耳机音量，下方是一年的使用记录。",
 
   "devices.title": "每台耳机，一行看完。",
   "devices.feature.row.text": "连接状态、电量、上次连接时间。",
-  "devices.feature.detail.text": "点“查看详情”，看 Windows 把它的电量记在哪里。",
+  "devices.feature.empty.text": "一台都没配对时，页面只剩居中的一句“暂无连接设备”。",
   "devices.shot.alt": "EarBuddy 设备页：配对过的耳机、连接状态和上次连接时间。",
 
   "settings.title": "找不到哪一项，搜一下。",
@@ -93,7 +95,7 @@ export const zhCN = {
   "values.feature.local.title": "数据不出本机。",
   "values.feature.local.text": "记录和设置都在本机，联网只为检查更新。",
   "values.feature.update.title": "自己更新。",
-  "values.feature.update.text": "启动时查一次，之后每 6 小时一次；多数更新不用重装。",
+  "values.feature.update.text": "启动时查一次，之后每 3 小时一次；多数更新不用重装。",
 
   "download.title": "把 EarBuddy 放\u2060进任务栏。",
   "download.lead": "按用户安装，不需要管理员权限。",

@@ -1,9 +1,9 @@
 import {
+  AudioLines,
   Bluetooth,
   CalendarRange,
   Circle,
   Hand,
-  HardDrive,
   Info,
   Palette,
   Search,
@@ -37,9 +37,9 @@ function Feature({ icon: Icon, title, text }: { icon: Icon; title: string; text:
 
 const HOME_FEATURES = [
   ["home.feature.ring", Circle],
+  ["home.feature.volume", AudioLines],
   ["home.feature.drag", Hand],
   ["home.feature.usage", CalendarRange],
-  ["home.feature.local", HardDrive],
 ] as const satisfies readonly (readonly [string, Icon])[];
 
 /** The two pages after the home page, and what is worth saying about each. */
@@ -48,7 +48,7 @@ const PAGES = [
     page: "devices",
     points: [
       ["devices.feature.row.text", Bluetooth],
-      ["devices.feature.detail.text", Info],
+      ["devices.feature.empty.text", Info],
     ],
   },
   {
