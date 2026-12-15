@@ -8,8 +8,10 @@ import { cn } from "@/lib/utils";
 type Library = ComponentProps<typeof TypingAnimation>;
 
 function draw(Component: ComponentType<Library>, { phrases }: { phrases: readonly string[] }) {
+  const sourceKey = phrases.join("\u0000");
   return (
     <Component
+      key={sourceKey}
       as="span"
       words={[...phrases]}
       loop

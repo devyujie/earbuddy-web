@@ -743,7 +743,7 @@
 
   /* A release's notes fold open smoothly in the browsers that can animate to "auto". */
   @supports (interpolate-size: allow-keywords) {
-    :root {
+    details {
       interpolate-size: allow-keywords;
     }
     details::details-content {

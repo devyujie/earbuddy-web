@@ -21,7 +21,7 @@ export function prerenderIslands(pairs: Iterable<readonly [object, ComponentType
  * reads the same, because React holds a boundary that is still filling back rather than drawing it again. A
  * library used only by an island is therefore never on the first load's path.
  *
- * Which moment it arrives at is the loader's to say: see `whenIdle` and `whenReached`.
+ * Which moment it arrives at is the loader's to say: see `whenWorthIt` and `whenReached`.
  *
  * @param load Fetches the library.
  * @param draw Places the component it exports, on the server and in the browser alike.
@@ -63,43 +63,94 @@ function idle(): Promise<void> {
  * in, touches. One answer for the whole page, whoever asks.
  */
 let touched: Promise<void> | null = null;
+let resolveTouch: (() => void) | null = null;
+
 function firstTouch(): Promise<void> {
-  touched ??= new Promise<void>((resolve) => {
-    const signals = [
-      "pointerdown",
-      "pointermove",
-      "wheel",
-      "scroll",
-      "keydown",
-      "focusin",
-      "touchstart",
-    ];
-    const letGo = () => {
-      for (const signal of signals) window.removeEventListener(signal, letGo, true);
-      resolve();
-    };
-    for (const signal of signals) {
-      window.addEventListener(signal, letGo, { capture: true, passive: true });
-    }
-  });
+  if (!touched) {
+    touched = new Promise<void>((resolve) => {
+      const signals = [
+        "pointerdown",
+        "pointermove",
+        "wheel",
+        "scroll",
+        "keydown",
+        "focusin",
+        "touchstart",
+      ];
+      const letGo = () => {
+        for (const signal of signals) window.removeEventListener(signal, letGo, true);
+        resolveTouch = null;
+        resolve();
+      };
+      resolveTouch = letGo;
+      for (const signal of signals) {
+        window.addEventListener(signal, letGo, { capture: true, passive: true });
+      }
+    });
+  }
   return touched;
 }
 
 /** A promise that is never kept: the island it is for stays as it was drawn. @returns {Promise<never>} */
 const never = (): Promise<never> => new Promise(() => {});
 
+/** Direct triggers for every lazy island so an in-place locale switch never waits on idle. */
+const islandWakers = new Set<() => Promise<unknown>>();
+
 /**
  * The same, put off for good where `worthIt` says the visitor would get nothing from the library: the markup
  * already on the page then simply stays, which for each of these parts is a finished look of its own.
  */
 export function whenWorthIt<C extends object>(worthIt: () => boolean, load: Loader<C>): Loader<C> {
+  let fetched: Promise<Library<C>> | null = null;
+  const fetchIfWorthIt = (): Promise<Library<C>> =>
+    worthIt() ? (fetched ??= load()) : Promise.resolve(never());
+
   let started: Promise<Library<C>> | null = null;
+  let resolveGate: ((library: Promise<Library<C>>) => void) | null = null;
+
+  islandWakers.add(() => {
+    if (!worthIt()) return Promise.resolve();
+    const promise = (fetched ??= load());
+    if (resolveGate) {
+      const release = resolveGate;
+      resolveGate = null;
+      release(promise);
+    }
+    return promise;
+  });
+
   // The question is asked once the page has settled, never while it is being drawn.
-  const go = (): Promise<Library<C>> =>
-    settled()
-      .then(idle)
-      .then(() => (worthIt() ? load() : never()));
-  return () => (started ??= go());
+  return () => {
+    if (!started) {
+      started = new Promise<Library<C>>((resolve) => {
+        resolveGate = (promise) => resolve(promise);
+        void settled()
+          .then(idle)
+          .then(() => {
+            if (resolveGate) {
+              const release = resolveGate;
+              resolveGate = null;
+              release(fetchIfWorthIt());
+            }
+          });
+      });
+    }
+    return started;
+  };
+}
+
+/**
+ * Wakes every lazy island immediately (skipping `firstTouch` / `requestIdleCallback`).
+ * Called before an in-place language switch so React 19 never wipes dehydrated `<Suspense fallback={null}>`
+ * islands into empty gaps or delays the transition waiting on idle callbacks.
+ */
+export async function wakeIslands(): Promise<void> {
+  if (typeof window === "undefined") return;
+  if (resolveTouch) resolveTouch();
+  else touched ??= Promise.resolve();
+  if (islandWakers.size === 0) return;
+  await Promise.allSettled([...islandWakers].map((wake) => wake()));
 }
 
 /**
@@ -111,8 +162,38 @@ export function whenWorthIt<C extends object>(worthIt: () => boolean, load: Load
  * @param load Fetches the library.
  */
 export function whenReached<C extends object>(load: Loader<C>): Loader<C> {
+  let fetched: Promise<Library<C>> | null = null;
+  const fetchNow = (): Promise<Library<C>> => (fetched ??= load());
+
   let started: Promise<Library<C>> | null = null;
-  // One turn after the touch, so that the touch itself is answered before any long work starts.
-  const go = (): Promise<Library<C>> => firstTouch().then(idle).then(load);
-  return () => (started ??= go());
+  let resolveGate: ((library: Promise<Library<C>>) => void) | null = null;
+
+  islandWakers.add(() => {
+    const promise = fetchNow();
+    if (resolveGate) {
+      const release = resolveGate;
+      resolveGate = null;
+      release(promise);
+    }
+    return promise;
+  });
+
+  return () => {
+    if (!started) {
+      started = new Promise<Library<C>>((resolve) => {
+        resolveGate = (promise) => resolve(promise);
+        // One turn after the touch, so that the touch itself is answered before any long work starts.
+        void firstTouch()
+          .then(idle)
+          .then(() => {
+            if (resolveGate) {
+              const release = resolveGate;
+              resolveGate = null;
+              release(fetchNow());
+            }
+          });
+      });
+    }
+    return started;
+  };
 }

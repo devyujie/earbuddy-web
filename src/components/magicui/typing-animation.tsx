@@ -81,26 +81,17 @@ export function TypingAnimation({
   // Pause off-screen so scrolling to interactive sections incurs zero background typing timers.
   const isInView = useInView(elementRef, { amount: 0.1, once: false });
 
-  const wordsToAnimate = useMemo(() => words ?? (children ? [children] : []), [words, children]);
+  const animationSourceKey = words ? words.join("\u0000") : (children ?? "");
+  const wordsToAnimate = useMemo(
+    () => (animationSourceKey ? animationSourceKey.split("\u0000") : []),
+    [animationSourceKey],
+  );
   const hasMultipleWords = wordsToAnimate.length > 1;
 
   const typingSpeed = typeSpeed ?? duration;
   const deletingSpeed = deleteSpeed ?? typingSpeed / 2;
 
   const shouldStart = startOnView ? isInView : true;
-  const animationSourceKey = useMemo(
-    () => (words ? words.join("\u0000") : (children ?? "")),
-    [words, children],
-  );
-
-  const [prevSourceKey, setPrevSourceKey] = useState(animationSourceKey);
-  if (prevSourceKey !== animationSourceKey) {
-    setPrevSourceKey(animationSourceKey);
-    setDisplayedText("");
-    setCurrentWordIndex(0);
-    setCurrentCharIndex(0);
-    setPhase("typing");
-  }
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout> | null = null;

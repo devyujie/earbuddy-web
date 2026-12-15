@@ -141,7 +141,7 @@ export function captureAnchor(): ScrollAnchor {
  * after an in-place language swap, preventing any layout-induced jump.
  */
 export function restoreAnchor(anchor: ScrollAnchor): void {
-  if (!anchor.element || anchor.scrollY <= 8) return;
+  if (!anchor.element || !anchor.element.isConnected || anchor.scrollY <= 8) return;
   const delta = anchor.element.getBoundingClientRect().top - anchor.top;
   if (Math.abs(delta) > 1) {
     window.scrollBy({ top: delta, behavior: "instant" });

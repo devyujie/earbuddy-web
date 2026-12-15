@@ -1,5 +1,6 @@
 import {
   createContext,
+  startTransition,
   useCallback,
   useContext,
   useEffect,
@@ -11,6 +12,7 @@ import {
 } from "react";
 import { useNavigate } from "react-router";
 
+import { wakeIslands } from "@/components/island";
 import {
   getCachedChangelog,
   loadChangelog,
@@ -70,12 +72,17 @@ export async function loadLocaleBundle(
           ? import("./en").then((m) => m.en)
           : import("./zh-CN").then((m) => m.zhCN),
       loadChangelog(locale),
-    ]).then(([messages, changelog]) => {
-      messageCache.set(locale, messages);
-      seedChangelog(locale, changelog);
-      inFlight.delete(locale);
-      return { messages, changelog };
-    });
+    ])
+      .then(([messages, changelog]) => {
+        messageCache.set(locale, messages);
+        seedChangelog(locale, changelog);
+        inFlight.delete(locale);
+        return { messages, changelog };
+      })
+      .catch((error) => {
+        inFlight.delete(locale);
+        throw error;
+      });
     inFlight.set(locale, pending);
   }
   return pending;
@@ -83,11 +90,39 @@ export async function loadLocaleBundle(
 
 /** Syncs `<html lang>`, `<title>`, and `<meta name="description">` on client-side locale switches. */
 function syncDocumentMeta(locale: Locale, messages: Messages, atHome: boolean): void {
-  document.documentElement.lang = locale;
+  if (document.documentElement.lang !== locale) {
+    document.documentElement.lang = locale;
+  }
   const title = atHome ? messages["meta.title"] : `${messages["notFound.title"]} · ${SITE.name}`;
   const description = atHome ? messages["meta.description"] : messages["notFound.text"];
-  document.title = title;
+  if (document.title !== title) {
+    document.title = title;
+  }
   document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+}
+
+/** Waits briefly if a root ViewTransition (theme toggle) is active so DOM/lang swaps never collide with it. */
+function waitForThemeTransition(): Promise<void> {
+  if (typeof document === "undefined") return Promise.resolve();
+  if (document.documentElement.dataset.magicuiThemeVt !== "active") return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      observer.disconnect();
+      clearTimeout(timer);
+      resolve();
+    };
+    const observer = new MutationObserver(() => {
+      if (document.documentElement.dataset.magicuiThemeVt !== "active") done();
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-magicui-theme-vt"],
+    });
+    const timer = setTimeout(done, 480);
+  });
 }
 
 interface I18n {
@@ -119,10 +154,6 @@ export function I18nProvider({
   changelog: LatestChangelog;
   children: ReactNode;
 }) {
-  // Seed caches synchronously so switching back to the initial locale is always 0ms.
-  messageCache.set(initialLocale, initialMessages);
-  seedChangelog(initialLocale, initialChangelog);
-
   const [active, setActive] = useState<{
     locale: Locale;
     messages: Messages;
@@ -133,40 +164,83 @@ export function I18nProvider({
     changelog: initialChangelog,
   });
 
-  const pendingAnchor = useRef<ScrollAnchor | null>(null);
+  // Seed caches once after mount so switching back to the initial locale is always 0ms without mutating
+  // module-level maps during render.
+  useEffect(() => {
+    messageCache.set(initialLocale, initialMessages);
+    seedChangelog(initialLocale, initialChangelog);
+  }, [initialLocale, initialMessages, initialChangelog]);
+
+  const activeLocaleRef = useRef<Locale>(active.locale);
+  useEffect(() => {
+    activeLocaleRef.current = active.locale;
+  }, [active.locale]);
+
+  const switchSeqRef = useRef(0);
+  const pendingAnchor = useRef<{ locale: Locale; anchor: ScrollAnchor } | null>(null);
   const navigate = useNavigate();
 
   const applyLocale = useCallback(
     async (next: Locale, { push }: { push: boolean }) => {
-      if (next === active.locale) return;
-      const bundle = await loadLocaleBundle(next);
+      if (next === activeLocaleRef.current) return;
+      const seq = ++switchSeqRef.current;
+
+      // Load the target language bundle, wake any unhydrated islands (so React 19 never blanks them
+      // out during a transition), and yield to an active theme ViewTransition in parallel.
+      const [bundle] = await Promise.all([
+        loadLocaleBundle(next),
+        wakeIslands(),
+        waitForThemeTransition(),
+      ]);
+
+      // Discard stale switches if the visitor clicked again while bundles were loading.
+      if (seq !== switchSeqRef.current || next === activeLocaleRef.current) return;
+
       const cleanPath = window.location.pathname.replace(/\/+$/, "") || "/";
       const atHome = cleanPath === "/" || cleanPath === "/en";
 
       if (atHome) {
-        pendingAnchor.current = captureAnchor();
+        pendingAnchor.current = { locale: next, anchor: captureAnchor() };
       }
 
-      setActive({ locale: next, messages: bundle.messages, changelog: bundle.changelog });
+      activeLocaleRef.current = next;
       usePreferences.getState().setLocale(next);
-      syncDocumentMeta(next, bundle.messages, atHome);
 
+      // Update the URL in place on the home page via `history.pushState` so switching `/` <-> `/en`
+      // does not churn React Router routes or trigger a redundant full-tree re-render.
       if (push) {
         const target = atHome ? localePath(next) + window.location.search : localePath(next);
-        void navigate(target);
+        if (atHome) {
+          history.pushState(history.state, "", target);
+        } else {
+          void navigate(target);
+        }
       }
+
+      // Commit via `startTransition` so React 19 keeps existing Suspense content intact and yields
+      // cleanly instead of synchronously tearing down dehydrated islands.
+      startTransition(() => {
+        setActive({ locale: next, messages: bundle.messages, changelog: bundle.changelog });
+      });
     },
-    [active.locale, navigate],
+    [navigate],
   );
 
-  // Restore scroll anchor synchronously before paint so text length changes between Chinese and English
-  // never cause the section being read to jump.
+  // Sync `<html lang>`, `<title>`, and `<meta name="description">` after React commits the new locale.
+  useEffect(() => {
+    const cleanPath = window.location.pathname.replace(/\/+$/, "") || "/";
+    const atHome = cleanPath === "/" || cleanPath === "/en";
+    syncDocumentMeta(active.locale, active.messages, atHome);
+  }, [active]);
+
+  // Restore scroll anchor synchronously before paint only when the locale actually changed, so text
+  // length differences between Chinese and English never cause the section being read to jump.
   useLayoutEffect(() => {
-    const anchor = pendingAnchor.current;
-    if (!anchor) return;
+    const pending = pendingAnchor.current;
+    if (!pending || pending.locale !== active.locale) return;
     pendingAnchor.current = null;
-    restoreAnchor(anchor);
-  });
+    restoreAnchor(pending.anchor);
+  }, [active.locale]);
 
   // Keep a stable popstate listener across location updates so BrowserRouter's listener never unregisters
   // it before it fires on browser Back/Forward between `/` and `/en`.
@@ -176,11 +250,11 @@ export function I18nProvider({
       const cleanPath = window.location.pathname.replace(/\/+$/, "") || "/";
       if (cleanPath !== "/" && cleanPath !== "/en") return;
       const target = localeFromPathname(cleanPath);
-      if (target !== active.locale) {
+      if (target !== activeLocaleRef.current) {
         void applyLocale(target, { push: false });
       }
     };
-  }, [active.locale, applyLocale]);
+  }, [applyLocale]);
 
   useEffect(() => {
     const listener = () => popHandlerRef.current();

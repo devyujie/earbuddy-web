@@ -43,70 +43,145 @@ function estimatedCssWidth(page: ShotPage): number {
   return vw * 0.92;
 }
 
-/** Tracks URLs already preloaded and decoded so we never duplicate work. */
-const warmed = new Set<string>();
+/** Resolves the cache key URL for one shot at the current viewport's target width. */
+function shotKeyUrl(
+  page: ShotPage,
+  language: ShotLanguage,
+  appearance: ShotAppearance,
+): string | null {
+  if (typeof window === "undefined") return null;
+  const width = pickWidth(estimatedCssWidth(page));
+  const id = `${page}-${language}-${appearance}`;
+  const entry = shots.shots[id];
+  if (!entry) return null;
+  const version = entry.hash ? `?v=${entry.hash}` : "";
+  return `/shots/${id}-${width}.avif${version}`;
+}
+
+/** Tracks shots already decoded in memory and deduplicates in-flight preloads. */
 const decoded = new Set<string>();
+const inFlight = new Map<string, Promise<void>>();
 
 /**
- * Preloads and decodes one screenshot in the browser's image cache at the optimal width.
- * Uses AVIF (widely available in all target browsers) with `img.decode()` so swapping to it is 0ms.
+ * Caps concurrent off-screen AVIF decode jobs so rapid language or theme switches never flood
+ * Chromium's libavif/Skia image decoder pool (a known STATUS_BREAKPOINT trigger on Windows).
+ */
+const MAX_CONCURRENT_DECODES = 2;
+let activeDecodes = 0;
+const queue: Array<() => void> = [];
+
+function scheduleDecode(task: () => Promise<void>, highPriority: boolean): Promise<void> {
+  return new Promise<void>((resolve) => {
+    const run = () => {
+      activeDecodes += 1;
+      void task().finally(() => {
+        activeDecodes -= 1;
+        resolve();
+        const next = queue.shift();
+        if (next) next();
+      });
+    };
+    if (activeDecodes < MAX_CONCURRENT_DECODES) {
+      run();
+    } else if (highPriority) {
+      queue.unshift(run);
+    } else {
+      queue.push(run);
+    }
+  });
+}
+
+/**
+ * Records that a shot rendered in the DOM has already loaded and decoded so switching away and back
+ * to the initial language swaps in 0ms without redundant `img.decode()` calls.
+ */
+export function markShotDecoded(
+  page: ShotPage,
+  language: ShotLanguage,
+  appearance: ShotAppearance,
+): void {
+  const url = shotKeyUrl(page, language, appearance);
+  if (url) decoded.add(url);
+}
+
+/**
+ * Preloads and decodes one screenshot in the browser's image cache at the optimal width,
+ * bounded by the concurrency queue so image decodes never spike memory or crash the renderer.
  */
 export function warmShot(
   page: ShotPage,
   language: ShotLanguage,
   appearance: ShotAppearance,
-  { force = false }: { force?: boolean } = {},
+  { force = false, highPriority = false }: { force?: boolean; highPriority?: boolean } = {},
 ): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (!force && !shouldPrefetch()) return Promise.resolve();
 
-  const width = pickWidth(estimatedCssWidth(page));
-  const id = `${page}-${language}-${appearance}`;
-  const entry = shots.shots[id];
-  if (!entry) return Promise.resolve();
-
-  const version = entry.hash ? `?v=${entry.hash}` : "";
-  const url = `/shots/${id}-${width}.avif${version}`;
+  const url = shotKeyUrl(page, language, appearance);
+  if (!url) return Promise.resolve();
   if (decoded.has(url)) return Promise.resolve();
-  if (warmed.has(url)) return Promise.resolve();
-  warmed.add(url);
 
-  return new Promise<void>((resolve) => {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = url;
-    const done = () => {
-      decoded.add(url);
-      resolve();
-    };
-    if (typeof img.decode === "function") {
-      img.decode().then(done, () => {
-        // Fallback to WebP if AVIF decode fails in an unusual browser.
-        const fallback = new Image();
-        fallback.addEventListener("load", done, { once: true });
-        fallback.addEventListener("error", () => resolve(), { once: true });
-        fallback.src = shotFallback(page, language, appearance);
-      });
-    } else {
-      img.addEventListener("load", done, { once: true });
-      img.addEventListener("error", () => resolve(), { once: true });
-    }
+  const existing = inFlight.get(url);
+  if (existing) return existing;
+
+  const work = scheduleDecode(
+    () =>
+      new Promise<void>((resolve) => {
+        let img: HTMLImageElement | null = new Image();
+        img.decoding = "async";
+        const finish = (ok: boolean) => {
+          if (ok) decoded.add(url);
+          img = null;
+          resolve();
+        };
+        img.src = url;
+        if (typeof img.decode === "function") {
+          img.decode().then(
+            () => finish(true),
+            () => {
+              let fallback: HTMLImageElement | null = new Image();
+              fallback.decoding = "async";
+              fallback.addEventListener(
+                "load",
+                () => {
+                  fallback = null;
+                  finish(true);
+                },
+                { once: true },
+              );
+              fallback.addEventListener(
+                "error",
+                () => {
+                  fallback = null;
+                  finish(false);
+                },
+                { once: true },
+              );
+              fallback.src = shotFallback(page, language, appearance);
+            },
+          );
+        } else {
+          img.addEventListener("load", () => finish(true), { once: true });
+          img.addEventListener("error", () => finish(false), { once: true });
+        }
+      }),
+    highPriority || page === "home",
+  ).finally(() => {
+    inFlight.delete(url);
   });
+
+  inFlight.set(url, work);
+  return work;
 }
 
-/** Returns true if a shot is likely already decoded in memory for the current viewport. */
+/** Returns true if a shot is already decoded in memory for the current viewport. */
 export function isShotDecoded(
   page: ShotPage,
   language: ShotLanguage,
   appearance: ShotAppearance,
 ): boolean {
-  if (typeof window === "undefined") return false;
-  const width = pickWidth(estimatedCssWidth(page));
-  const id = `${page}-${language}-${appearance}`;
-  const entry = shots.shots[id];
-  if (!entry) return false;
-  const version = entry.hash ? `?v=${entry.hash}` : "";
-  return decoded.has(`/shots/${id}-${width}.avif${version}`);
+  const url = shotKeyUrl(page, language, appearance);
+  return url ? decoded.has(url) : false;
 }
 
 /** Pre-warms all below-the-fold shots for the active language and appearance. */
@@ -123,7 +198,7 @@ export function warmOppositeAppearance(
 ): void {
   if (!shouldPrefetch()) return;
   const next: ShotAppearance = currentAppearance === "dark" ? "light" : "dark";
-  void warmShot("home", language, next);
+  void warmShot("home", language, next, { highPriority: true });
   void warmShot("devices", language, next);
   void warmShot("settings", language, next);
 }
@@ -132,7 +207,7 @@ export function warmOppositeAppearance(
 export function warmOtherLanguage(currentLanguage: ShotLanguage, appearance: ShotAppearance): void {
   if (!shouldPrefetch()) return;
   const next: ShotLanguage = currentLanguage === "en" ? "zh" : "en";
-  void warmShot("home", next, appearance);
+  void warmShot("home", next, appearance, { highPriority: true });
   void warmShot("devices", next, appearance);
   void warmShot("settings", next, appearance);
 }

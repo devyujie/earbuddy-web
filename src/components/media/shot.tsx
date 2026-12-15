@@ -10,7 +10,7 @@ import {
   type ShotPage,
 } from "@/data/shots";
 import { useI18n } from "@/i18n";
-import { isShotDecoded, warmBelowTheFold, warmShot } from "@/lib/shot-preload";
+import { isShotDecoded, markShotDecoded, warmBelowTheFold, warmShot } from "@/lib/shot-preload";
 import { cn } from "@/lib/utils";
 import { resolvedAppearance } from "@/stores/preferences";
 
@@ -57,96 +57,6 @@ function observeWarm(element: Element, onApproach: () => void): () => void {
   };
 }
 
-/** One light + dark pair of `<picture>` elements for a given screenshot page and language. */
-function PicturePair({
-  page,
-  language,
-  alt,
-  sizes,
-  width,
-  height,
-  hasDark,
-  priority,
-  eager = false,
-  className,
-  onActiveReady,
-}: {
-  page: ShotPage;
-  language: ShotLanguage;
-  alt: string;
-  sizes: string;
-  width: number;
-  height: number;
-  hasDark: boolean;
-  priority: boolean;
-  eager?: boolean;
-  className?: string;
-  onActiveReady?: () => void;
-}) {
-  const handleReady = useCallback(
-    (appearance: ShotAppearance, img: HTMLImageElement) => {
-      if (!onActiveReady) return;
-      if (resolvedAppearance() !== appearance) return;
-      if (typeof img.decode === "function") {
-        void img.decode().then(onActiveReady, onActiveReady);
-      } else {
-        onActiveReady();
-      }
-    },
-    [onActiveReady],
-  );
-
-  const attachRef = useCallback(
-    (appearance: ShotAppearance) => (img: HTMLImageElement | null) => {
-      if (!img || !onActiveReady) return;
-      if (img.complete && img.naturalWidth > 0) handleReady(appearance, img);
-    },
-    [handleReady, onActiveReady],
-  );
-
-  const activeAppearance = eager && typeof window !== "undefined" ? resolvedAppearance() : null;
-
-  return (
-    <>
-      {(["light", "dark"] as const).map((appearance) =>
-        appearance === "dark" && !hasDark ? null : (
-          <picture
-            key={`${language}-${appearance}`}
-            data-appearance={appearance}
-            className={cn(
-              appearance === "dark" ? "hidden dark:block" : "block dark:hidden",
-              className,
-            )}
-          >
-            <source
-              type="image/avif"
-              srcSet={shotSrcSet(page, language, appearance, "avif")}
-              sizes={sizes}
-            />
-            <img
-              ref={attachRef(appearance)}
-              src={shotFallback(page, language, appearance)}
-              srcSet={shotSrcSet(page, language, appearance, "webp")}
-              sizes={sizes}
-              width={width}
-              height={height}
-              alt={alt}
-              loading={eager && appearance === activeAppearance ? "eager" : "lazy"}
-              fetchPriority={priority ? "high" : undefined}
-              decoding={priority ? "sync" : "async"}
-              onLoad={(event) => handleReady(appearance, event.currentTarget)}
-              onError={() => {
-                if (resolvedAppearance() === appearance) onActiveReady?.();
-              }}
-              className="block h-auto w-full"
-            />
-          </picture>
-        ),
-      )}
-    </>
-  );
-}
-
 /**
  * A screenshot of the app, in the language of this page and in the page's appearance.
  *
@@ -154,27 +64,72 @@ function PicturePair({
  *   variables so neither light nor dark mode ever flashes a gray or white box.
  * - The opening screen's shot is preloaded in `<head>` for the exact active theme before `<body>` parses,
  *   while both themes stay in the markup for zero-JS theme fidelity.
- * - On in-place language switches, if the target language's shot is not yet decoded in memory, the previous
- *   painted image stays visible underneath until the new image finishes decoding, preventing any blank flash.
+ * - On in-place language switches, always keeps a single `<picture>` pair mounted (never doubling DOM or
+ *   spawning concurrent AVIF decode storms): if the target shot is already decoded in cache it swaps in 0ms;
+ *   otherwise the previous painted shot stays visible while `warmShot` decodes the target in the bounded queue.
  */
 export function Shot({ page, alt, sizes, className, priority = false }: ShotProps) {
   const { locale } = useI18n();
   const language: ShotLanguage = locale === "en" ? "en" : "zh";
-  const light = shots.shots[shotId(page, language, "light")];
-  const dark = shots.shots[shotId(page, language, "dark")];
 
   const [settledLanguage, setSettledLanguage] = useState<ShotLanguage>(language);
   const frameRef = useRef<HTMLDivElement>(null);
+  const lightImgRef = useRef<HTMLImageElement>(null);
+  const darkImgRef = useRef<HTMLImageElement>(null);
+  const warmedHeroRef = useRef<ShotLanguage | null>(null);
 
-  // If the switched language's image is already decoded in memory (e.g. via hover/idle prefetch),
-  // swap immediately in the same render without mounting an overlay buffer.
-  const isTransitioning =
-    settledLanguage !== language &&
-    !(typeof window !== "undefined" && isShotDecoded(page, language, resolvedAppearance()));
+  // If the target language is already decoded in memory (via hover/idle prefetch or earlier display),
+  // render it immediately in the same commit with zero extra DOM nodes or decode calls.
+  const readyInCache =
+    settledLanguage === language ||
+    (typeof window !== "undefined" && isShotDecoded(page, language, resolvedAppearance()));
+  const shownLanguage: ShotLanguage = readyInCache ? language : settledLanguage;
 
-  if (settledLanguage !== language && !isTransitioning) {
-    setSettledLanguage(language);
-  }
+  // When switching to a language whose shot is not yet in the decoded cache, decode it off-screen via
+  // the bounded `warmShot` queue while keeping the previous language's shot painted underneath.
+  useEffect(() => {
+    if (settledLanguage === language) return;
+    if (readyInCache) {
+      const frame = requestAnimationFrame(() => setSettledLanguage(language));
+      return () => cancelAnimationFrame(frame);
+    }
+    let cancelled = false;
+    void warmShot(page, language, resolvedAppearance(), {
+      force: true,
+      highPriority: priority,
+    }).then(() => {
+      if (!cancelled) setSettledLanguage(language);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [page, language, priority, settledLanguage, readyInCache]);
+
+  const notifyHeroReady = useCallback(
+    (lang: ShotLanguage) => {
+      if (!priority || warmedHeroRef.current === lang) return;
+      warmedHeroRef.current = lang;
+      const appearance = resolvedAppearance();
+      const run = () => warmBelowTheFold(lang, appearance);
+      if (typeof requestIdleCallback === "function") {
+        requestIdleCallback(run, { timeout: 1500 });
+      } else {
+        setTimeout(run, 150);
+      }
+    },
+    [priority],
+  );
+
+  // Record already-loaded SSR images on mount / language commit so switching back to the initial
+  // language is recognized as already decoded with 0 redundant `img.decode()` calls.
+  useEffect(() => {
+    const activeAppearance = resolvedAppearance();
+    const img = activeAppearance === "dark" ? darkImgRef.current : lightImgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      markShotDecoded(page, shownLanguage, activeAppearance);
+      if (priority) notifyHeroReady(shownLanguage);
+    }
+  }, [page, shownLanguage, priority, notifyHeroReady]);
 
   // Pre-warm below-the-fold shots before the visitor scrolls to them.
   useEffect(() => {
@@ -186,24 +141,18 @@ export function Shot({ page, alt, sizes, className, priority = false }: ShotProp
     });
   }, [page, language, priority]);
 
-  const onHeroReady = useCallback(() => {
-    if (!priority) return;
-    const appearance = resolvedAppearance();
-    const run = () => warmBelowTheFold(language, appearance);
-    if (typeof requestIdleCallback === "function") {
-      requestIdleCallback(run, { timeout: 1500 });
-    } else {
-      setTimeout(run, 150);
-    }
-  }, [priority, language]);
-
-  const onIncomingReady = useCallback(() => {
-    setSettledLanguage(language);
-  }, [language]);
-
+  const light = shots.shots[shotId(page, shownLanguage, "light")];
+  const dark = shots.shots[shotId(page, shownLanguage, "dark")];
   if (!light) return null;
 
   const darkEntry = dark ?? light;
+
+  const handleLoad = (appearance: ShotAppearance) => {
+    markShotDecoded(page, shownLanguage, appearance);
+    if (priority && resolvedAppearance() === appearance) {
+      notifyHeroReady(shownLanguage);
+    }
+  };
 
   return (
     <div
@@ -223,32 +172,34 @@ export function Shot({ page, alt, sizes, className, priority = false }: ShotProp
         } as CSSProperties
       }
     >
-      <PicturePair
-        page={page}
-        language={isTransitioning ? settledLanguage : language}
-        alt={alt}
-        sizes={sizes}
-        width={light.width}
-        height={light.height}
-        hasDark={Boolean(dark)}
-        priority={priority}
-        onActiveReady={priority && !isTransitioning ? onHeroReady : undefined}
-      />
-
-      {isTransitioning && (
-        <PicturePair
-          page={page}
-          language={language}
-          alt={alt}
-          sizes={sizes}
-          width={light.width}
-          height={light.height}
-          hasDark={Boolean(dark)}
-          priority={priority}
-          eager
-          className="pointer-events-none absolute inset-0 opacity-0"
-          onActiveReady={onIncomingReady}
-        />
+      {(["light", "dark"] as const).map((appearance) =>
+        appearance === "dark" && !dark ? null : (
+          <picture
+            key={appearance}
+            data-appearance={appearance}
+            className={appearance === "dark" ? "hidden dark:block" : "block dark:hidden"}
+          >
+            <source
+              type="image/avif"
+              srcSet={shotSrcSet(page, shownLanguage, appearance, "avif")}
+              sizes={sizes}
+            />
+            <img
+              ref={appearance === "dark" ? darkImgRef : lightImgRef}
+              src={shotFallback(page, shownLanguage, appearance)}
+              srcSet={shotSrcSet(page, shownLanguage, appearance, "webp")}
+              sizes={sizes}
+              width={light.width}
+              height={light.height}
+              alt={alt}
+              loading="lazy"
+              fetchPriority={priority ? "high" : undefined}
+              decoding="async"
+              onLoad={() => handleLoad(appearance)}
+              className="block h-auto w-full"
+            />
+          </picture>
+        ),
       )}
     </div>
   );

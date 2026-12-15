@@ -36,7 +36,7 @@ const ENTRY =
  * not with it. Until then the first entries are on the page; only the unfolding waits for it.
  */
 export default function FoldingNotes({ found }: { found: Found }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const { intro, introHtml, groups } = found.notes;
 
   return (
@@ -61,7 +61,7 @@ export default function FoldingNotes({ found }: { found: Found }) {
             .filter((group) => kindOf(group.kind) === kind)
             .map((group, at) => (
               <Group
-                key={`${kind}-${at}`}
+                key={`${locale}-${kind}-${at}`}
                 title={group.title ?? t(`changelog.kind.${kind}`)}
                 chip={CHIP[kind]}
                 group={group}
