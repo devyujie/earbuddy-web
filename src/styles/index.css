@@ -405,6 +405,7 @@
     scroll-padding-top: 4rem;
     /* System fonts on Windows follow the page's language for Chinese: this names the fonts outright. */
     font-family: var(--font-sans);
+    background: var(--bg);
   }
 
   /*
@@ -554,9 +555,6 @@
    * set by a byte-0 IntersectionObserver with zero scroll-timeline restarts, zero backdrop-root
    * isolation conflicts, and rock-solid opacity across theme ViewTransitions.
    */
-  .site-header {
-    contain: layout style;
-  }
   .site-header::before {
     content: "";
     position: absolute;
@@ -877,11 +875,13 @@
  * The animated theme change, as AnimatedThemeToggler plays it: the new appearance is a circle that grows
  * from the button over a still page.
  * ------------------------------------------------------------------------------------------- */
-::view-transition-group(root),
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+html[data-magicui-theme-vt="active"]::view-transition-group(root) {
+  animation-duration: var(--magicui-theme-toggle-vt-duration);
 }
 html[data-magicui-theme-vt="active"]::view-transition-new(root) {
   clip-path: var(--magicui-theme-vt-clip-from);

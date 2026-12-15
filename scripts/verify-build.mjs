@@ -175,10 +175,11 @@ for (const [file, language] of pages) {
     "declaratively preloads only the active theme's hero AVIF in TCP packet #1 before <style>",
   );
   check(
-    !headHtml.includes('rel="modulepreload"') &&
-      !headHtml.includes('<script type="module"') &&
-      body.includes('<script fetchpriority="low" type="module"'),
-    "defers module JS to end of <body> at low priority so 100% of initial bandwidth goes to the hero image",
+    headHtml.includes('rel="modulepreload"') &&
+      headHtml.includes('<script type="module"') &&
+      !html.includes('fetchpriority="low"') &&
+      headHtml.indexOf('rel="preload" as="image"') < headHtml.indexOf('rel="modulepreload"'),
+    "preloads hero AVIF first, then modulepreloads entry JS in parallel for instant interactivity",
   );
   check(
     body.includes("--shot-lqip-light:url(") &&

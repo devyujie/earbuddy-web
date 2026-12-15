@@ -52,13 +52,12 @@
         );
         if (img) img.loading = "eager";
         var s = d.querySelector("[data-header-sentinel]");
+        if (scrollY > 8) r.setAttribute("data-scrolled", "");
         if (s && "IntersectionObserver" in window) {
           r.dataset.headerObs = "1";
           new IntersectionObserver(function (e) {
             r.toggleAttribute("data-scrolled", !e[0].isIntersecting);
           }).observe(s);
-        } else if (scrollY > 8) {
-          r.setAttribute("data-scrolled", "");
         }
       })(document.documentElement, document);
     </script>

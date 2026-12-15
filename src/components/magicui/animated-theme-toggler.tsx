@@ -65,6 +65,7 @@ export const AnimatedThemeToggler = ({
       const root = document.documentElement;
       if (root.dataset.magicuiThemeVt !== "active") return;
       delete root.dataset.magicuiThemeVt;
+      root.style.removeProperty("--magicui-theme-toggle-vt-duration");
       root.style.removeProperty("--magicui-theme-vt-clip-from");
     };
   }, [cancelAnim]);
@@ -122,7 +123,11 @@ export const AnimatedThemeToggler = ({
       }
     };
 
+    // iOS WebKit (Safari & WKWebView) drops/shifts `backdrop-filter` on fixed headers inside root
+    // ViewTransition snapshots; apply the theme directly on iOS so the frosted top bar never flashes.
+    const isIOSWebKit = typeof CSS !== "undefined" && CSS.supports("-webkit-touch-callout", "none");
     if (
+      isIOSWebKit ||
       typeof document.startViewTransition !== "function" ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
@@ -134,11 +139,13 @@ export const AnimatedThemeToggler = ({
 
     const root = document.documentElement;
     root.dataset.magicuiThemeVt = "active";
+    root.style.setProperty("--magicui-theme-toggle-vt-duration", `${duration}ms`);
     root.style.setProperty("--magicui-theme-vt-clip-from", clipPath[0]);
     const cleanup = () => {
       isTransitioningRef.current = false;
       activeAnimRef.current = null;
       delete root.dataset.magicuiThemeVt;
+      root.style.removeProperty("--magicui-theme-toggle-vt-duration");
       root.style.removeProperty("--magicui-theme-vt-clip-from");
     };
 
