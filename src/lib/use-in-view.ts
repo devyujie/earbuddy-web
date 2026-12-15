@@ -7,9 +7,13 @@ import { useEffect, useState, type RefObject } from "react";
  */
 export function useInView(
   ref: RefObject<Element | null>,
-  { amount = 0.3, once = true }: { amount?: number; once?: boolean } = {},
+  {
+    amount = 0.3,
+    once = true,
+    initial = false,
+  }: { amount?: number; once?: boolean; initial?: boolean } = {},
 ): boolean {
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(initial);
 
   useEffect(() => {
     const element = ref.current;

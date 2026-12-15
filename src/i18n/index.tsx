@@ -185,13 +185,9 @@ export function I18nProvider({
       if (next === activeLocaleRef.current) return;
       const seq = ++switchSeqRef.current;
 
-      // Load the target language bundle, wake any unhydrated islands (so React 19 never blanks them
-      // out during a transition), and yield to an active theme ViewTransition in parallel.
-      const [bundle] = await Promise.all([
-        loadLocaleBundle(next),
-        wakeIslands(),
-        waitForThemeTransition(),
-      ]);
+      // Wake any below-the-fold islands in the background while loading the target locale bundle.
+      void wakeIslands();
+      const [bundle] = await Promise.all([loadLocaleBundle(next), waitForThemeTransition()]);
 
       // Discard stale switches if the visitor clicked again while bundles were loading.
       if (seq !== switchSeqRef.current || next === activeLocaleRef.current) return;
@@ -269,6 +265,7 @@ export function I18nProvider({
 
   const prefetchLocale = useCallback((next: Locale) => {
     void loadLocaleBundle(next);
+    void wakeIslands();
     warmOtherLanguage(next === "en" ? "zh" : "en", resolvedAppearance());
   }, []);
 

@@ -1,11 +1,6 @@
 {
   "source": "devyujie/earbuddy@v1.3.1",
-  "widths": [
-    480,
-    640,
-    968,
-    1300
-  ],
+  "widths": [480, 640, 968, 1300],
   "sources": {
     "home-zh.png": "a637b0bfb76caf3d2de2be4393deae878010d61d",
     "home-zh-dark.png": "5d40f0da98b1e827cd9094b91ba60475c4c058fc",

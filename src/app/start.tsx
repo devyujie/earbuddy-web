@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 
 import { AppRoutes, pageAt } from "@/app/routes";
+import { wakeIslands } from "@/components/island";
 import type { LatestChangelog } from "@/data/changelog";
 import { I18nProvider, loadLocaleBundle, type Locale, type Messages } from "@/i18n";
 import { followPlaces, followTheFragment } from "@/lib/place";
@@ -65,6 +66,7 @@ export function start({
       void warmShot("home", lang, otherAppearance);
       void warmShot("home", otherLang, appearance);
       void loadLocaleBundle(otherLocale);
+      void wakeIslands();
     });
   };
   if (document.readyState === "complete") {

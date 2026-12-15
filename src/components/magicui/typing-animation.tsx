@@ -78,8 +78,9 @@ export function TypingAnimation({
   const [currentCharIndex, setCurrentCharIndex] = useState(0);
   const [phase, setPhase] = useState<"typing" | "pause" | "deleting">("typing");
   const elementRef = useRef<HTMLElement | null>(null);
-  // Pause off-screen so scrolling to interactive sections incurs zero background typing timers.
-  const isInView = useInView(elementRef, { amount: 0.1, once: false });
+  // Assume visible on first paint so above-the-fold typing starts immediately upon hydration without
+  // waiting for an IntersectionObserver callback + extra render; scrolling off-screen still pauses timers.
+  const isInView = useInView(elementRef, { amount: 0.1, once: false, initial: true });
 
   const animationSourceKey = words ? words.join("\u0000") : (children ?? "");
   const wordsToAnimate = useMemo(

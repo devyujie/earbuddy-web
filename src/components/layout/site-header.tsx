@@ -23,6 +23,9 @@ export function SiteHeader() {
   const atHome = useAtHome();
 
   useEffect(() => {
+    // Modern browsers (Chrome/Edge 115+, Safari 26+) drive `.site-header` via CSS `scroll(root)`
+    // at byte 0 with zero JS or React re-renders; only register the observer as a fallback.
+    if (typeof CSS !== "undefined" && CSS.supports("animation-timeline", "scroll()")) return;
     const sentinel = sentinelRef.current;
     if (!sentinel || typeof IntersectionObserver === "undefined") {
       const update = () => setScrolled(window.scrollY > 8);
@@ -48,12 +51,7 @@ export function SiteHeader() {
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-0 h-2 w-px"
       />
-      <header
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300",
-          scrolled && "frosted",
-        )}
-      >
+      <header className={cn("site-header fixed inset-x-0 top-0 z-50", scrolled && "frosted")}>
         <div className="container-page flex h-14 items-center justify-between gap-3">
           <a
             href={home}

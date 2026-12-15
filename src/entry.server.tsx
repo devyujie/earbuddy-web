@@ -5,9 +5,7 @@ import { latestChangelog as changelogEn } from "virtual:latest-changelog/en";
 import { latestChangelog as changelogZh } from "virtual:latest-changelog/zh-CN";
 
 import { AppRoutes } from "@/app/routes";
-import { loadTypewriter } from "@/components/hero/typed-tagline";
 import { prerenderIslands } from "@/components/island";
-import { TypingAnimation } from "@/components/magicui/typing-animation";
 import { loadFoldingNotes } from "@/components/sections/changelog";
 import { loadFaqList } from "@/components/sections/faq";
 import FaqList from "@/components/sections/faq-list";
@@ -35,7 +33,6 @@ const CHANGELOGS: Record<Locale, LatestChangelog> = { "zh-CN": changelogZh, en: 
 
 /** Every island is drawn with the library it is hydrated with, and all of those are loaded above. */
 prerenderIslands([
-  [loadTypewriter, TypingAnimation],
   [loadTrayControls, TrayControls],
   [loadFaqList, FaqList],
   [loadFoldingNotes, FoldingNotes],
