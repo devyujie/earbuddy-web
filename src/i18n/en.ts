@@ -3,14 +3,11 @@ import type { MessageKey } from "./zh-CN";
 /**
  * The site's words, in English. Every key of the Chinese file has to be here, and no other: the type fails the
  * build otherwise.
- *
- * Headings are sentence case and end with a period, the way Apple's marketing pages write them. Buttons and labels
- * take title case, which the Human Interface Guidelines asks of buttons.
  */
 export const en: Record<MessageKey, string> = {
-  "meta.title": "EarBuddy — Your earbuds' battery, at a glance.",
+  "meta.title": "EarBuddy — Check your earbuds' battery at a glance",
   "meta.description":
-    "A Bluetooth earbud battery monitor for the Windows taskbar. Free and open source. It reads the charge Windows already keeps and never wakes your earbuds.",
+    "A free, open-source Windows taskbar battery monitor for Bluetooth earbuds. Reads the battery level Windows already records without sending extra commands.",
 
   "a11y.skipToContent": "Skip to content",
   "a11y.githubWindow": "Open on GitHub",
@@ -18,140 +15,143 @@ export const en: Record<MessageKey, string> = {
   "a11y.toTop": "Back to top",
 
   "nav.features": "Features",
-  "nav.screens": "Screens",
+  "nav.screens": "Screenshots",
   "nav.download": "Download",
   "nav.changelog": "Changelog",
   "nav.language": "Language",
-  "nav.theme.toDark": "Switch to the dark appearance",
-  "nav.theme.toLight": "Switch to the light appearance",
+  "nav.theme.toDark": "Switch to dark mode",
+  "nav.theme.toLight": "Switch to light mode",
   "nav.menu.open": "Open menu",
   "nav.menu.close": "Close menu",
 
   "hero.version": "v{version}",
-  "hero.title": "Your earbuds' battery, at a glance.",
+  "hero.title": "Your earbuds' battery, at a glance",
   "hero.typed":
-    "Sits in your taskbar|Turns red when it runs low|A year on one heatmap|Reads what Windows keeps",
+    "Lives in your taskbar, never disturbs your earbuds|Turns red when battery runs low|Tracks a full year of usage on one heatmap|Reads Windows records with zero extra drain",
   "hero.lead":
-    "A Bluetooth earbud battery monitor. It reads **the charge Windows keeps itself** and sends nothing to the earbuds.",
+    "A Bluetooth earbud battery monitor for your taskbar. Reads **the battery level Windows already records** without sending extra commands.",
   "hero.download": "Download for Windows",
-  "hero.free": "Free · Open source · MIT",
+  "hero.free": "Free · Open Source · MIT License",
 
-  "tray.eyebrow": "Tray icon",
-  "tray.title": "Look up, and know how much is left.",
+  "tray.eyebrow": "Tray Icon",
+  "tray.title": "Glance at the taskbar to see what's left",
   "tray.lead":
-    "Three icon styles, in the taskbar's own color; under the warning line it turns red.",
-  "tray.example": "A demonstration of the tray icon: it follows the charge and the style.",
+    "Three icon styles that match your taskbar theme, turning red when battery drops below your threshold.",
+  "tray.example": "Interactive tray icon preview: drag the slider or switch styles.",
   "tray.style": "Icon style",
-  "tray.style.percent": "Percent",
-  "tray.style.battery": "Battery",
+  "tray.style.percent": "Percentage",
+  "tray.style.battery": "Battery Bar",
   "tray.style.signal": "Signal Bars",
   "tray.taskbar": "Taskbar",
   "tray.taskbar.dark": "Dark",
   "tray.taskbar.light": "Light",
-  "tray.charge": "Charge",
-  "tray.warningLine": "Warns below {level}%",
-  "tray.below": "Under the warning line",
+  "tray.charge": "Battery",
+  "tray.warningLine": "Alert threshold {level}%",
+  "tray.below": "Below threshold",
   "tray.toast.title": "EarBuddy",
-  "tray.toast.body": "Charge at {level}%, under the warning line.",
+  "tray.toast.body": "Battery at {level}%, below your alert threshold.",
 
-  "tray.feature.notify.title": "A notification under the line.",
+  "tray.feature.notify.title": "Low-battery alerts",
   "tray.feature.notify.text":
-    "Under the warning line the icon turns red, and can post a Windows notification as well; again only after a charge or a disconnect.",
-  "tray.feature.device.title": "Automatic, or pinned",
+    "When battery drops below your threshold, the icon turns red and can send a Windows notification—only alerting again after charging or reconnecting.",
+  "tray.feature.device.title": "Auto-follow or pin a device",
   "tray.feature.device.text":
-    "It follows the device that is connected, or one can be pinned, and **the icon goes faint** while it is away.",
-  "tray.feature.reading.title": "No reading is told apart",
+    "Follows the active headset automatically, or lets you pin one device; **the icon dims** when it disconnects.",
+  "tray.feature.reading.title": "Clear even without a reading",
   "tray.feature.reading.text":
-    "Connected with nothing to read, it is a **green earbud**; with nothing connected, it goes faint.",
+    "Shows a **green earbud icon** when connected without a battery reading, and dims when disconnected.",
 
-  "screens.eyebrow": "Screens",
-  "screens.title": "Every page. Nothing to learn.",
-  "screens.lead": "Real screenshots, in this page's appearance.",
+  "screens.eyebrow": "Screenshots",
+  "screens.title": "Clean, intuitive interface",
+  "screens.lead": "Real app screenshots that follow your page theme automatically.",
 
-  "home.feature.ring.title": "The charge drawn as a ring.",
+  "home.feature.ring.title": "Circular battery ring",
   "home.feature.ring.text":
-    "Each time the page opens, the ring sweeps round from nothing to the charge.",
-  "home.feature.volume.title": "The earbuds' volume, in bars.",
+    "Opening the home view smoothly sweeps the ring from zero to your current charge.",
+  "home.feature.volume.title": "Live playback volume bars",
   "home.feature.volume.text":
-    "The sound on its way to them is drawn as 24 bars, low notes left and high ones right; they turn yellow when loud, and the microphone is never touched.",
-  "home.feature.drag.title": "The earbud in the ring can be dragged.",
-  "home.feature.drag.text": "Pull it any way; let go, and it springs back to the middle.",
-  "home.feature.usage.title": "How long they were used is kept.",
+    "When connected, 24 bars show live playback volume—bass on the left, treble on the right, yellow when loud—without touching your microphone.",
+  "home.feature.drag.title": "Interactive earbud icon",
+  "home.feature.drag.text":
+    "Drag the earbud inside the ring in any direction and watch it spring back to center.",
+  "home.feature.usage.title": "Daily usage heatmap",
   "home.feature.usage.text":
-    "The time connected adds up by day, and a year of it is drawn as a heatmap.",
+    "Logs connected time each day and visualizes a full year of listening as a heatmap.",
   "home.shot.alt":
-    "EarBuddy's home page: the charge ring at the left, the earbuds' volume beside it, and a year of use as a heatmap under it.",
+    "EarBuddy home screen showing the battery ring, live volume bars, and yearly usage heatmap.",
 
-  "devices.title": "Every earbud, in one row.",
-  "devices.feature.row.text": "Connected or not, its charge, and when it was last connected.",
+  "devices.title": "All paired earbuds on one page",
+  "devices.feature.row.text":
+    "One row per device showing connection status, battery level, and last connected time.",
   "devices.feature.empty.text":
-    "With none paired, the page is one line in the middle: “No devices connected yet”.",
+    "With no devices paired, the page stays clean with a centered “No devices connected yet” message.",
   "devices.shot.alt":
-    "EarBuddy's Devices page: the earbuds paired with this computer, each with its connection and when it was last connected.",
+    "EarBuddy devices screen listing paired earbuds with connection status and last connected time.",
 
-  "settings.title": "Can't find a setting? Search.",
-  "settings.feature.search.text": "Search with `Ctrl+K`; Return goes to the row.",
+  "settings.title": "Find any setting with search",
+  "settings.feature.search.text":
+    "Press `Ctrl+K` to search settings and hit Enter to jump right to it.",
   "settings.feature.heatmap.text":
-    "**The heatmap in your choice of color**: five to pick from, with the labels and the legend hidden one by one.",
+    "**Customizable heatmap colors**: pick from five color themes and toggle labels or legend independently.",
   "settings.feature.all.text":
-    "The tray's style, how often the charge is read, the warning line, starting at login, and the update. **A change takes effect at once.**",
-  "settings.shot.alt":
-    "EarBuddy's Settings page: the search field, the tray icon at each charge, and the switches.",
+    "Tray style, polling interval, low-battery threshold, startup launch, and updates are all here—**changes apply instantly**.",
+  "settings.shot.alt": "EarBuddy settings screen with search bar, tray icon preview, and toggles.",
 
-  "values.title": "Light, quiet, and all on your computer.",
-  "values.feature.read.title": "Reads only. Never asks.",
+  "values.title": "Lightweight, quiet, and completely local",
+  "values.feature.read.title": "Read-only, never wakes earbuds",
   "values.feature.read.text":
-    "No command goes to the earbuds, and a sleeping earbud is left alone.",
-  "values.feature.native.title": "Not Electron.",
+    "Reads existing battery data from Windows without sending commands or waking sleeping earbuds.",
+  "values.feature.native.title": "Native build, tiny footprint",
   "values.feature.native.text":
-    "Written with [nsh](https://nsh.dev): TypeScript built straight to native code, which is why the download is a few megabytes.",
-  "values.feature.local.title": "Nothing leaves this computer.",
+    "Built with [nsh](https://nsh.dev), compiling TypeScript straight to native code—the installer is only a dozen megabytes.",
+  "values.feature.local.title": "All data stays on your PC",
   "values.feature.local.text":
-    "The record and the settings stay here; the network is used for one thing, checking for updates.",
-  "values.feature.update.title": "It updates itself.",
-  "values.feature.update.text":
-    "A look when it starts and every three hours after; most updates need no reinstall.",
+    "Usage history and preferences remain local; network access is only used to check for updates.",
+  "values.feature.update.title": "Automatic update checks",
+  "values.feature.update.text": "Checks once on launch, then every three hours.",
 
-  "download.title": "Put EarBuddy in your taskbar.",
-  "download.lead": "Installs per user, with no administrator rights.",
+  "download.title": "Put EarBuddy in your taskbar",
+  "download.lead": "Installs to your user folder—no administrator privileges required.",
   "download.meta": "v{version} · {size} · {date}",
   "download.installer": "Installer",
   "download.portable": "Portable Zip",
-  "download.portableHint": "unzip and run",
+  "download.portableHint": "No install needed, unzip and run",
   "download.requirements": "Requires",
   "download.requirementsValue": "Windows 10 (1809) or Windows 11",
 
-  "faq.eyebrow": "Questions",
-  "faq.title": "Anything else?",
-  "faq.more": "No answer here? Ask in [Issues](https://github.com/devyujie/earbuddy/issues).",
+  "faq.eyebrow": "FAQ",
+  "faq.title": "Good to know",
+  "faq.more":
+    "Still have a question? Open a thread on [GitHub Issues](https://github.com/devyujie/earbuddy/issues).",
 
-  "faq.earbuds.q": "Which earbuds does EarBuddy support?",
+  "faq.earbuds.q": "Which earbuds are supported?",
   "faq.earbuds.a":
-    "Any Bluetooth earbuds that report a charge. Windows keeps the charge; EarBuddy only reads. The charging case's charge is not read.",
-  "faq.disturb.q": "Does reading the charge disturb the earbuds?",
+    "Any Bluetooth earbuds that report battery level to Windows. EarBuddy only reads what Windows records and does not read charging case battery.",
+  "faq.disturb.q": "Does reading battery disturb my earbuds?",
   "faq.disturb.a":
-    "No. EarBuddy sends no command to the earbuds; it reads the charge Windows keeps, and a sleeping earbud is left alone.",
-  "faq.smartscreen.q": "Why does SmartScreen show a warning?",
+    "No. It never sends commands to your earbuds, only reads Windows records, and never wakes sleeping earbuds.",
+  "faq.smartscreen.q": "Why does Windows SmartScreen show a warning?",
   "faq.smartscreen.a":
-    "The installer is not code-signed, so Windows says so once. Choose “More info”, then “Run anyway”.",
-  "faq.data.q": "Is my data uploaded anywhere?",
+    "The installer isn't commercially code-signed, so Windows prompts once on first run. Click “More info”, then “Run anyway”.",
+  "faq.data.q": "Is any of my data uploaded?",
   "faq.data.a":
-    "No. The record and the settings stay on this computer; the network is used for one thing, checking for updates.",
-  "faq.platforms.q": "Is there a version for macOS or Linux?",
-  "faq.platforms.a": "Not yet: Windows 10 (1809) and Windows 11 only.",
-  "faq.languages.q": "Which languages is the interface in?",
-  "faq.languages.a": "Simplified Chinese, English, Japanese, and Korean, following the system.",
+    "No. History and settings stay strictly on your PC; network access is only used to check for updates.",
+  "faq.platforms.q": "Is macOS or Linux supported?",
+  "faq.platforms.a": "Windows 10 (1809 or later) and Windows 11 only for now.",
+  "faq.languages.q": "Which languages are supported?",
+  "faq.languages.a":
+    "Simplified Chinese, English, Japanese, and Korean, matching your system language automatically.",
   "faq.price.q": "Is EarBuddy free?",
-  "faq.price.a": "Yes. Open source under the MIT license, with the code on GitHub.",
+  "faq.price.a": "Yes, completely free and open source under the MIT License on GitHub.",
 
-  "changelog.title": "What the latest version changed.",
+  "changelog.title": "What's new in the latest release",
   "changelog.synced": "Synced {date}",
   "changelog.release": "Release notes",
   "changelog.prerelease": "Pre-release",
-  "changelog.noNotes": "This version has no changelog entry.",
+  "changelog.noNotes": "No release notes available for this version.",
   "changelog.count": "{count} changes",
-  "changelog.fallback": "This version’s notes are only in {language} so far.",
-  "changelog.earlier": "Release notes for earlier versions",
+  "changelog.fallback": "Notes for this release are currently available in {language} only.",
+  "changelog.earlier": "View changelog for earlier versions",
   "changelog.expand": "Show {count} more",
   "changelog.collapse": "Show less",
   "changelog.kind.features": "New Features",
@@ -160,23 +160,23 @@ export const en: Record<MessageKey, string> = {
   "changelog.kind.chores": "Chores",
   "changelog.kind.other": "Changes",
 
-  "notice.newVersion": "Version {version} is out.",
+  "notice.newVersion": "Version v{version} is now available",
 
-  "footer.siteSource": "Website source",
-  "footer.product": "Product",
-  "footer.develop": "Contribute",
-  "footer.legal": "License",
+  "footer.siteSource": "Website Source",
+  "footer.product": "Software",
+  "footer.develop": "Project",
+  "footer.legal": "License & Source",
   "footer.changelog": "Changelog",
-  "footer.releases": "All releases",
+  "footer.releases": "All Releases",
   "footer.github": "GitHub",
-  "footer.issues": "Report an issue",
+  "footer.issues": "Report an Issue",
   "footer.contributing": "Contributing",
-  "footer.license": "MIT license",
-  "footer.icons": "Icons by Lucide.",
+  "footer.license": "MIT License",
+  "footer.icons": "Icons by Lucide",
   "footer.rights": ". All rights reserved.",
-  "footer.licenseNote": "EarBuddy is released under the [MIT license]({url}).",
+  "footer.licenseNote": "EarBuddy is released under the [MIT License]({url})",
 
-  "notFound.title": "That page can't be found.",
-  "notFound.text": "The page you asked for doesn't exist, or has moved.",
-  "notFound.home": "Back to the home page",
+  "notFound.title": "Page not found",
+  "notFound.text": "The page you're looking for doesn't exist or has moved.",
+  "notFound.home": "Back to Home",
 };

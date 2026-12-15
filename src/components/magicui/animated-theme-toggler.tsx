@@ -65,6 +65,7 @@ export const AnimatedThemeToggler = ({
       const root = document.documentElement;
       if (root.dataset.magicuiThemeVt !== "active") return;
       delete root.dataset.magicuiThemeVt;
+      delete root.dataset.vtScrolled;
       root.style.removeProperty("--magicui-theme-toggle-vt-duration");
       root.style.removeProperty("--magicui-theme-vt-clip-from");
     };
@@ -135,11 +136,13 @@ export const AnimatedThemeToggler = ({
 
     const root = document.documentElement;
     root.dataset.magicuiThemeVt = "active";
+    root.dataset.vtScrolled = window.scrollY > 8 ? "1" : "0";
     root.style.setProperty("--magicui-theme-toggle-vt-duration", `${duration}ms`);
     root.style.setProperty("--magicui-theme-vt-clip-from", clipPath[0]);
     const cleanup = () => {
       isTransitioningRef.current = false;
       delete root.dataset.magicuiThemeVt;
+      delete root.dataset.vtScrolled;
       root.style.removeProperty("--magicui-theme-toggle-vt-duration");
       root.style.removeProperty("--magicui-theme-vt-clip-from");
       cancelAnim();
