@@ -45,7 +45,7 @@
     <div id="root"></div>
     <script>
       // Immediately promote ONLY the active theme's hero screenshot to eager loading as soon as #root parses,
-      // attaching to the byte-0 <head> preload with zero lazy-load delay and zero hidden-theme fetch.
+      // and observe the 8px header sentinel so the frosted bar responds at byte 0 before the JS bundle loads.
       (function (r, d) {
         var dark =
           r.classList.contains("dark") ||
@@ -54,6 +54,15 @@
           '[data-hero-shot] picture[data-appearance="' + (dark ? "dark" : "light") + '"] img',
         );
         if (img) img.loading = "eager";
+        var s = d.querySelector("[data-header-sentinel]");
+        if (s && "IntersectionObserver" in window) {
+          r.dataset.headerObs = "1";
+          new IntersectionObserver(function (e) {
+            r.toggleAttribute("data-scrolled", !e[0].isIntersecting);
+          }).observe(s);
+        } else if (scrollY > 8) {
+          r.setAttribute("data-scrolled", "");
+        }
       })(document.documentElement, document);
     </script>
   </body>

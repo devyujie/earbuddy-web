@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { BrandMark } from "@/components/icons/brand-mark";
 import { GitHubIcon } from "@/components/icons/github-icon";
@@ -7,28 +7,27 @@ import { ICON_BUTTON, ThemeToggle } from "@/components/layout/theme-toggle";
 import { SITE } from "@/data/site";
 import { localePath, useI18n } from "@/i18n";
 import { useAtHome } from "@/lib/use-address";
-import { cn } from "@/lib/utils";
 
 /**
  * The bar above everything.
  *
- * Uses a tiny top sentinel with IntersectionObserver instead of a per-pixel scroll listener so the header
- * transitions to frosted glass with zero main-thread scroll overhead.
+ * The 8px top sentinel is observed immediately after `#root` parses via a tiny inline script that
+ * toggles `html[data-scrolled]` (with this effect as a fallback if mounted client-side), driving the
+ * frosted backdrop with zero scroll listeners, zero React re-renders, and zero scroll-timeline glitches
+ * during theme ViewTransitions.
  */
 export function SiteHeader() {
   const { locale, t } = useI18n();
-  const [scrolled, setScrolled] = useState(false);
   const sentinelRef = useRef<HTMLSpanElement>(null);
   const home = localePath(locale);
   const atHome = useAtHome();
 
   useEffect(() => {
-    // Modern browsers (Chrome/Edge 115+, Safari 26+) drive `.site-header` via CSS `scroll(root)`
-    // at byte 0 with zero JS or React re-renders; only register the observer as a fallback.
-    if (typeof CSS !== "undefined" && CSS.supports("animation-timeline", "scroll()")) return;
+    const root = document.documentElement;
+    if (root.dataset.headerObs === "1") return;
     const sentinel = sentinelRef.current;
     if (!sentinel || typeof IntersectionObserver === "undefined") {
-      const update = () => setScrolled(window.scrollY > 8);
+      const update = () => root.toggleAttribute("data-scrolled", window.scrollY > 8);
       update();
       window.addEventListener("scroll", update, { passive: true });
       return () => window.removeEventListener("scroll", update);
@@ -36,7 +35,7 @@ export function SiteHeader() {
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry) setScrolled(!entry.isIntersecting);
+        if (entry) root.toggleAttribute("data-scrolled", !entry.isIntersecting);
       },
       { threshold: 0 },
     );
@@ -48,10 +47,11 @@ export function SiteHeader() {
     <>
       <span
         ref={sentinelRef}
+        data-header-sentinel=""
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-0 h-2 w-px"
       />
-      <header className={cn("site-header fixed inset-x-0 top-0 z-50", scrolled && "frosted")}>
+      <header className="site-header fixed inset-x-0 top-0 z-50">
         <div className="container-page flex h-14 items-center justify-between gap-3">
           <a
             href={home}

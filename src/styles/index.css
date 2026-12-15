@@ -550,12 +550,11 @@
   }
 
   /*
-   * Top bar frosted backdrop lives on `::before` with static blur/shadow properties so scrolling only
-   * animates compositor-only `opacity: 0 -> 1` (zero keyframe CSS-var reparsing or backdrop-filter
-   * surface rebuilds during theme ViewTransitions).
+   * Top bar frosted backdrop lives on `::before` and toggles cleanly via `html[data-scrolled]`,
+   * set by a byte-0 IntersectionObserver with zero scroll-timeline restarts, zero backdrop-root
+   * isolation conflicts, and rock-solid opacity across theme ViewTransitions.
    */
   .site-header {
-    isolation: isolate;
     contain: layout style;
   }
   .site-header::before {
@@ -571,37 +570,10 @@
       inset 0 0 0 0.5px var(--frosted-edge),
       var(--frosted-shadow);
     opacity: 0;
+    transition: opacity 200ms cubic-bezier(0.32, 0.72, 0, 1);
   }
-  .site-header.frosted::before {
+  html[data-scrolled] .site-header::before {
     opacity: 1;
-  }
-  /* Override `.frosted` background/blur on the header box itself so `::before` owns it solely. */
-  .site-header.frosted {
-    background: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-    transform: none;
-  }
-  @supports not (animation-timeline: scroll()) {
-    .site-header::before {
-      transition: opacity 250ms cubic-bezier(0.32, 0.72, 0, 1);
-    }
-  }
-  @supports (animation-timeline: scroll()) {
-    @keyframes header-backdrop-reveal {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-    .site-header::before {
-      animation: header-backdrop-reveal linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 12px;
-    }
   }
 
   /*
@@ -905,31 +877,21 @@
  * The animated theme change, as AnimatedThemeToggler plays it: the new appearance is a circle that grows
  * from the button over a still page.
  * ------------------------------------------------------------------------------------------- */
+::view-transition-group(root),
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-html[data-magicui-theme-vt="active"]::view-transition-group(root) {
-  animation-duration: var(--magicui-theme-toggle-vt-duration);
-}
 html[data-magicui-theme-vt="active"]::view-transition-new(root) {
   clip-path: var(--magicui-theme-vt-clip-from);
 }
-/* Freeze CSS color/shadow transitions and lock the scroll-driven header backdrop opacity during the
-   root ViewTransition snapshot so the header never shifts transparency when toggling themes. */
+/* Freeze CSS color/shadow/opacity transitions during the root ViewTransition snapshot so every surface
+   paints at its exact target-theme state in the new snapshot with zero flash. */
 html[data-magicui-theme-vt="active"] *,
 html[data-magicui-theme-vt="active"] *::before,
 html[data-magicui-theme-vt="active"] *::after {
   transition: none !important;
-}
-html[data-vt-scrolled="1"] .site-header::before {
-  animation: none !important;
-  opacity: 1 !important;
-}
-html[data-vt-scrolled="0"] .site-header::before {
-  animation: none !important;
-  opacity: 0 !important;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -966,12 +928,6 @@ html[data-vt-scrolled="0"] .site-header::before {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  @supports (animation-timeline: scroll()) {
-    .site-header::before {
-      animation-duration: auto !important;
-      animation-range: 8px 8px;
-    }
   }
 }
 
