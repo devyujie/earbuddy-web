@@ -9,16 +9,23 @@ name: Pull from the app
 # - the screenshots under assets/promo, read at the tag of the newest stable release — `main` as it stood at
 #   the release — and brought into public/shots in the shapes the site uses (scripts/optimize-images.mjs).
 #
-# It runs three times a day — 08:00, 13:00 and 22:00 by the clock of China — and by hand. Whatever has changed
-# is committed, and the commit is what updates the site: Vercel builds and deploys each change to main.
+# It runs every two hours and by hand — at 23 minutes past the even hours by UTC, which is 08:23, 10:23 and so
+# on to 06:23 by the clock of China. Whatever has changed is committed, and the commit is what updates the site:
+# Vercel builds and deploys each change to main.
+#
+# So often, and off the hour, because GitHub does not keep to the minute: a scheduled run may come an hour or
+# more late, and under load it may not come at all — when this ran three times a day at the hour, two of its
+# first three slots never came. A run that finds nothing is over in fifteen seconds; a run that never comes
+# costs no more than the two hours to the next.
 #
 # Nothing new, no commit, and nothing is installed: the packages are installed only when there is a note to
 # draw or a picture to encode.
 
 on:
   schedule:
-    # GitHub keeps time by UTC: 00:00, 05:00 and 14:00 there are 08:00, 13:00 and 22:00 in China.
-    - cron: "0 0,5,14 * * *"
+    # GitHub keeps time by UTC. Not on the hour: that is its busiest minute, where runs wait longest and are
+    # dropped first.
+    - cron: "23 */2 * * *"
   workflow_dispatch:
 
 permissions:

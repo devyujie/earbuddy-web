@@ -35,7 +35,7 @@ In Chinese and English, on phones, tablets and desktops, in a light and a dark a
 
 页面在构建时预渲染成完整的 HTML，样式内联；只有会变化的部分由浏览器接管。
 
-发布说明与截图随 App 仓库自动更新：每天 08:00、13:00、22:00（北京时间）各拉取一次。
+发布说明与截图随 App 仓库自动更新：每 2 小时拉取一次（北京时间双数小时的 23 分）。GitHub 的定时可能延后，偶尔也会漏掉一次，漏了也只晚两小时。
 
 ## 许可 · License
 
