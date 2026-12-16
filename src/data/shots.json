@@ -1,43 +1,48 @@
 {
-  "source": "devyujie/earbuddy@v1.3.1",
-  "widths": [480, 640, 968, 1300],
+  "source": "devyujie/earbuddy@v1.3.2",
+  "widths": [
+    480,
+    640,
+    968,
+    1300
+  ],
   "sources": {
-    "home-zh.png": "a637b0bfb76caf3d2de2be4393deae878010d61d",
-    "home-zh-dark.png": "5d40f0da98b1e827cd9094b91ba60475c4c058fc",
-    "home-en.png": "b30e9c2e6a758cd4027753f0e86380c7aaa08571",
-    "home-en-dark.png": "4c1a224829f675dcb88334a31cd4fddc4151c7c3",
-    "devices-zh.png": "312f19e8e3f86301433e1cc326839abd3bbe33ad",
-    "devices-zh-dark.png": "c272dfa208364d627b74768add4857545a6a324a",
-    "devices-en.png": "af39ccb57952b86f6f2e8e25bb4d55e4a1fbfe46",
-    "devices-en-dark.png": "b64b6ad5a56574cb0a6368d486e0cd7b19c5be0b",
-    "settings-zh.png": "67ca3de9e37140a7ff1811d38c247d52d4191908",
-    "settings-zh-dark.png": "ea2da2dd760e36fd5e9905b1f14001cbb96bd125",
-    "settings-en.png": "e6dfc22127348fc327902b60c6750340e1a7a8c8",
-    "settings-en-dark.png": "3ea2ca81770b809e186e5244ca6f226d479b3c2d"
+    "home-zh.png": "1c5719f5abd9e55b6537d0c04db1ebaa4661da02",
+    "home-zh-dark.png": "4ad1ae713efce3f412064ca68b48fabe74edfe92",
+    "home-en.png": "f8356d4eabbead29300bfa52a7b12101803d0844",
+    "home-en-dark.png": "94d4a49b3633e648be7803d210caaa85fe8a8658",
+    "devices-zh.png": "1b8022ea15c042f26c6402ccbc5c9e6b1983d862",
+    "devices-zh-dark.png": "252e6e3b025075da1141ac5c73837fb57424edf4",
+    "devices-en.png": "a4e3fda74fdff5258170391a38215336cfccee70",
+    "devices-en-dark.png": "2d18260c59b09120ad901d2994f62e375ca4e708",
+    "settings-zh.png": "ff38be115574a7a1cd0a6385ad38b3c959318d35",
+    "settings-zh-dark.png": "4860bb70b1c53c6d5b4733fb24a0f95db529d6a8",
+    "settings-en.png": "98c1269221b95c865ca6df5499a9cc75ff956227",
+    "settings-en-dark.png": "03ac6e4c8e87f3a78f3e9cd096f3096ef88b9ad6"
   },
   "shots": {
     "home-zh-light": {
       "width": 1300,
       "height": 900,
       "tint": "rgb(234 240 236)",
-      "lqip": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAACQBQCdASowACEAPwFqpE+rJiMiMcoBYCAJZQAAbfR7R1WAaoJBCdxOfSuSWEMXC/m+zG8InAD+54Sn1z+YCIp5+cALqt1yJgJXyL6SZ/wvlwjVZgIGGXNR0t99uaIX0s8Rc6ANYMQ9iOnkUk6BgHVfsPucVIZ+r4Km/Bc/U812rBeLAWHv97Ebt8iPI3U7f+zsxRVMAAA=",
-      "hash": "a637b0bf",
+      "lqip": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAACQBQCdASowACEAPwFqo0+rJiKiMcoBYCAJZQAAbfR7R1WAaoJBCdxOfSuSWEMXC/m7a2m6YAD+54Sn1z+YCIp5+cALqt1yJgJXyL6SZ/wvlwjVZgIGGXNR0t99uaIX0s8Rc6ANYMQ9iOnkUk6BgHVfsPucVIZ+r4Km/Bc/U812rBdCnRLZWlqC50swld539KhZzpwAAAA=",
+      "hash": "1c5719f5",
       "files": {
         "480": {
-          "avif": 6394,
-          "webp": 9678
+          "avif": 6413,
+          "webp": 9754
         },
         "640": {
-          "avif": 8744,
-          "webp": 14388
+          "avif": 8766,
+          "webp": 14400
         },
         "968": {
-          "avif": 14775,
-          "webp": 24036
+          "avif": 14797,
+          "webp": 24092
         },
         "1300": {
-          "avif": 15894,
-          "webp": 34290
+          "avif": 15936,
+          "webp": 34360
         }
       }
     },
@@ -45,24 +50,24 @@
       "width": 1300,
       "height": 900,
       "tint": "rgb(27 33 30)",
-      "lqip": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAADQBQCdASowACEAPv1mqE+rJaOiNV1YAWAfiWcAAGZKpEKuUEQezPniBkrZeE5LIDDEo0+UVkQAAP7MVxSoR3mChZ0LPGbabhM7CQPB4owJwSzjIZE7AI/i2zZcxrSiYNaJlvcEer3QD4n+XE/gAL47XAdxhGtSLH0mxeIAMRo4H4mne3Bgh/ELwzHKfOa6OeMrKOd6GCNj66PtAefJPsJGJSft5HZgMAAAAA==",
-      "hash": "5d40f0da",
+      "lqip": "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAADQBQCdASowACEAPv1mqE+rJaOiNV1YAWAfiWcAAGZKpEKuUEQezPniBkrZeE5LIDDEoyzYHJtQAP7MVxSoR3mChZ0LPGbabhM7CQPB4owJwSzjIZE7AI/i2zZcxrSiYNaJlvcEer3QD4n+XE/gAL47XAdxhGtSLH0mxeIAMRo4H4mne3Bgh/ELwzHKfOaJiKRS6/JGx9dH2gPPkn2EjEpP28ktWqCAAAA=",
+      "hash": "4ad1ae71",
       "files": {
         "480": {
-          "avif": 6628,
-          "webp": 10904
+          "avif": 6645,
+          "webp": 11002
         },
         "640": {
-          "avif": 9203,
-          "webp": 16088
+          "avif": 9178,
+          "webp": 16178
         },
         "968": {
-          "avif": 15257,
-          "webp": 26758
+          "avif": 15305,
+          "webp": 26808
         },
         "1300": {
-          "avif": 16494,
-          "webp": 37810
+          "avif": 16599,
+          "webp": 37544
         }
       }
     },
@@ -70,24 +75,24 @@
       "width": 1300,
       "height": 900,
       "tint": "rgb(234 240 235)",
-      "lqip": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAADwBACdASowACEAPwFqqE+rJiOiMcoBYCAJZQAAf0cwcloZ+YZfoHaKkIJ+p613MfAA/u8grfxRNB1TlKIL89vOs+UHGp9l9OujKZFivwRWhx0FSIJRE7vRj1o25RSQTkc6H7Jw9g/Hj4gV710PYxDAAB9D/TGlbu3ltY9rw0XMmwn6lQD+aq9Vkh/9N6Uk68VU0UlSlxYIKcAA",
-      "hash": "b30e9c2e",
+      "lqip": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAADwBACdASowACEAPwFoqE+rJiQiMcoBYCAJZQAAf0cwcloZ+YZfoHaKkIJ+pWuvErIA/u8grfxRNB1TlKIL89vOs+UHGp9l9OujKZFivwRWhx0FSIJRE7vRj1o25RSQTkc6H7Jw9g/Hj4gV710PYxDAAB9D/TGlbu3ltY9rw0XMmwn6lUcgrvI4pk5NYsK0st+zCDrdSAAAAA==",
+      "hash": "f8356d4e",
       "files": {
         "480": {
-          "avif": 6793,
-          "webp": 10486
+          "avif": 6792,
+          "webp": 10492
         },
         "640": {
-          "avif": 9403,
-          "webp": 15744
+          "avif": 9437,
+          "webp": 15746
         },
         "968": {
-          "avif": 16156,
-          "webp": 25764
+          "avif": 16153,
+          "webp": 25842
         },
         "1300": {
-          "avif": 17568,
-          "webp": 37780
+          "avif": 17640,
+          "webp": 37766
         }
       }
     },
@@ -95,24 +100,24 @@
       "width": 1300,
       "height": 900,
       "tint": "rgb(27 33 30)",
-      "lqip": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAABwBgCdASowACEAPvVgok+qpSMiNV1dUVAeiWcAVX2ITs/nvEBI7JpfnmmoISVxColrVTbsl90O5C5iR8AA/sxUOsZoke9Ivf4/zWJw9oddEaoP/qiiPMw2Kb1rYfBJYZkCP0BJBPa142u727kMj1JH1EHnrXi4C93uTjI5GvADx9NIWTaC+kfeelcgp7Su+m/QIX8gHDNtkfLv9h7rcztZvZrNGz7NCZXAAA==",
-      "hash": "4c1a2248",
+      "lqip": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAABQBgCdASowACEAPvVgok+qpSMiNV1dUVAeiWcAAGRHsG8jhKuWX4TYFrKX6nM5FaDPFuY8CGakoY4WgAD+zFQ6xmiR70i9/j/NYnD2h10Rqg/+qKI8zDYpvWth8ElhmQI/QEkE+4I+bKVr5KPgfJP+AAvjtcCDY+5TqPAF9zwC0t5Mh6s1J5/swpzUnomopBMn+BhJ+ofOp/7+ffF9wkYlJ97tdM1aoIAAAA==",
+      "hash": "94d4a49b",
       "files": {
         "480": {
-          "avif": 7160,
-          "webp": 11574
+          "avif": 7163,
+          "webp": 11580
         },
         "640": {
-          "avif": 9819,
-          "webp": 17504
+          "avif": 9825,
+          "webp": 17536
         },
         "968": {
-          "avif": 16399,
-          "webp": 28360
+          "avif": 16559,
+          "webp": 28420
         },
         "1300": {
-          "avif": 18128,
-          "webp": 40482
+          "avif": 18131,
+          "webp": 40570
         }
       }
     },
@@ -120,49 +125,49 @@
       "width": 1300,
       "height": 900,
       "tint": "rgb(245 245 245)",
-      "lqip": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAwBACdASowACEAPwl2slUrpqQjJzgLaXAhCWkAABjxhJprBKZFNlJeqUAA/u75DvvPqAIX8SsaMzTWVY105SYaP4vm6r2y8e90HeofiAAAAA==",
-      "hash": "312f19e8",
+      "lqip": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAwBACdASowACEAPwl4slSrpqQjJzgLaXAhCWkAABjxet8OLXCwpOGk8BQA/u75Dv0XWVSyVYvrgGnnPtCu1RSHIE42QGx4qsr1D8QAAAA=",
+      "hash": "1b8022ea",
       "files": {
         "480": {
-          "avif": 3331,
-          "webp": 3750
+          "avif": 3197,
+          "webp": 3596
         },
         "640": {
-          "avif": 4682,
-          "webp": 6134
+          "avif": 4457,
+          "webp": 5860
         },
         "968": {
-          "avif": 8523,
-          "webp": 11312
+          "avif": 7966,
+          "webp": 10688
         },
         "1300": {
-          "avif": 8075,
-          "webp": 16492
+          "avif": 7697,
+          "webp": 15666
         }
       }
     },
     "devices-zh-dark": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(23 23 24)",
-      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBACdASowACEAPwlyslOrpiSirjQJmXAhCWkAABlsS1HGdiVmfb8z2wQA/u6GZ0Or4vOMoTP5C2P5TIycC5BnlMJTFa3adg1JHNZO3Lrn1i+pRAUt/LeZxnlDgi79bcOzNBzmeAAAAA==",
-      "hash": "c272dfa2",
+      "tint": "rgb(23 23 23)",
+      "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwBACdASowACEAPwlyslMrpiQirjQJmXAhCWkAABlsSNLdSpui63+vEwAA/u6GZ0Or4vOMoTP5C2P5TIycC15S/XxjCH6cIRgRzyoZWQXK1UHZ2My7EtkkMfS7+vT/qUB7WmLA+cxgAAAA",
+      "hash": "252e6e3b",
       "files": {
         "480": {
-          "avif": 3415,
-          "webp": 3920
+          "avif": 3298,
+          "webp": 3732
         },
         "640": {
-          "avif": 4771,
-          "webp": 6300
+          "avif": 4562,
+          "webp": 6028
         },
         "968": {
-          "avif": 8557,
-          "webp": 11550
+          "avif": 7993,
+          "webp": 10834
         },
         "1300": {
-          "avif": 7988,
-          "webp": 16556
+          "avif": 7590,
+          "webp": 15752
         }
       }
     },
@@ -170,149 +175,149 @@
       "width": 1300,
       "height": 900,
       "tint": "rgb(245 245 245)",
-      "lqip": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAABwBACdASowACEAPwmAtFYrp6Sjo4sBcCEJaQAAGe+3x9ZlbKsU34RwwNx2AAD+7vkIucAkNYvr6mDfON+kQrGyqUe2wmmHWIuwSDAAAAA=",
-      "hash": "af39ccb5",
+      "lqip": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACQBACdASowACEAPwmAtFYrp6Sjo4sBcCEJaQAAGe/JU3ApVBbxLu3/gOcB2gAA/u75CLnAJDWL6+pDOG0xE3WR8NyNy91iLsEgwAAA",
+      "hash": "a4e3fda7",
       "files": {
         "480": {
-          "avif": 3702,
-          "webp": 4530
+          "avif": 3510,
+          "webp": 4164
         },
         "640": {
-          "avif": 5094,
-          "webp": 7228
+          "avif": 4859,
+          "webp": 6690
         },
         "968": {
-          "avif": 9339,
-          "webp": 12572
+          "avif": 8579,
+          "webp": 11648
         },
         "1300": {
-          "avif": 9256,
-          "webp": 17976
+          "avif": 8730,
+          "webp": 16664
         }
       }
     },
     "devices-en-dark": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(23 23 24)",
-      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAABQBACdASowACEAPwl4tFQrpySjJzgLaXAhCWkAABnKrkbMwlXICPSh1huAAP7uhmcuDypcHqcVC6EPtUEvhB1mp4kbbGgTXi3kcaky3HSKzjmyOTZYQYV7jPKHBF37ju5lloZrToAAAA==",
-      "hash": "b64b6ad5",
+      "tint": "rgb(23 23 23)",
+      "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADQBACdASowACEAPwl4tFQrpySjJzgLaXAhCWkAABnKGedhNojRZNLan3a730a6gAD+7oZnLg8qXB6nFQuhD7VBL4QdZqeI4wdneJAmJrNqHHFyqyywzljw69n6G97BIQRAAAAA",
+      "hash": "2d18260c",
       "files": {
         "480": {
-          "avif": 3808,
-          "webp": 4474
+          "avif": 3495,
+          "webp": 4110
         },
         "640": {
-          "avif": 5266,
-          "webp": 7406
+          "avif": 4952,
+          "webp": 6806
         },
         "968": {
-          "avif": 9284,
-          "webp": 12592
+          "avif": 8536,
+          "webp": 11770
         },
         "1300": {
-          "avif": 9105,
-          "webp": 17940
+          "avif": 8489,
+          "webp": 16566
         }
       }
     },
     "settings-zh-light": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(235 235 235)",
-      "lqip": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAAAwBgCdASowACEAPwl8rlGrqKQiqrqsAXAhCWkAAG9798WsBT/uic4yhpuRdnS/Sli8y/uUZhKQXKgAAP7vbrNS3/Rni4TnhRUm67yR1Cld/asVJcsb5KH5SRBa5eES/wZUKyxdUHDXI7xKdni9OCYDRQkRfFZye3dygngF4Rx2H00SJOGjown5JHqwcAIz0B/hFptTS/ZywCp7B4cFvp6Zn8i2AAAA",
-      "hash": "67ca3de9",
+      "tint": "rgb(234 234 234)",
+      "lqip": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAADQBQCdASowACEAPwl0r1CrpyQirjgLMXAhCWlrCQA8q9yBTvcwvMyLJkcrGb37sTyml6PJiq+AAP7v11CHneb42hk31+84MVoUa1YOWFlhLnR8jN26icsAhuvP9+h391y/jlkq7Yb8m0n/jGJjmgFYWgOC2r1NidmE6oU7aOyI/KUbmuvwimtnJjI128f7Wr7eoKFplGJxWaCUWxTomQqpv4gWbqxL1Ku0Nlauwtoq4AAA",
+      "hash": "ff38be11",
       "files": {
         "480": {
-          "avif": 6287,
-          "webp": 7620
+          "avif": 6760,
+          "webp": 8636
         },
         "640": {
-          "avif": 11414,
-          "webp": 13062
+          "avif": 10776,
+          "webp": 13620
         },
         "968": {
-          "avif": 20902,
-          "webp": 24540
+          "avif": 20276,
+          "webp": 25978
         },
         "1300": {
-          "avif": 21508,
-          "webp": 36064
+          "avif": 21541,
+          "webp": 38666
         }
       }
     },
     "settings-zh-dark": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(35 35 36)",
-      "lqip": "data:image/webp;base64,UklGRsAAAABXRUJQVlA4ILQAAADQBQCdASowACEAPwlyqlCrpqOisdM8AXAhCWkAAJKft+KXYSXJB5UKD3DoVDLl14No2Yqio93YAP7vf4A8540n0s17mT3SwCXB5lDBFtCCth/YP/aw9nBehNmev/bRdUH/6i1WSPkqTfxi34WKpawb7TcGsjb53L38OYWpQbiAsZcF4AjTEDvN/4MpcWPO8d2QHOpdE55305mrKETsFq6Bt9T4UDSzb8P7P0Nuy1dp3WQAAAA=",
-      "hash": "ea2da2dd",
+      "tint": "rgb(23 23 24)",
+      "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAwBACdASowACEAPwl0slOrpiSirjQJmXAhCWkAABlsShNHiSBjtLTZMgAA/u5VqI0IY8XnGUJlFVHmgv3DZl0wTqX9HuH1YGp0f0tDQat/ReoQsCP6Q735nlDgi79bcOzNBzmeAAA=",
+      "hash": "4860bb70",
       "files": {
         "480": {
-          "avif": 6395,
-          "webp": 7924
+          "avif": 3293,
+          "webp": 3746
         },
         "640": {
-          "avif": 11515,
-          "webp": 13158
+          "avif": 4580,
+          "webp": 6026
         },
         "968": {
-          "avif": 20605,
-          "webp": 24552
+          "avif": 8000,
+          "webp": 10920
         },
         "1300": {
-          "avif": 20996,
-          "webp": 35814
+          "avif": 7513,
+          "webp": 15836
         }
       }
     },
     "settings-en-light": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(235 235 235)",
-      "lqip": "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAAAwBQCdASowACEAPwl8r1GrqKQiqrqsAXAhCWkAAG97/QMsWP1wd8qRCXZj3Y7s4LdHAAD+73DkIyaDcM8Yp4Q8mvLTl/mNFNr7Ud93uIe6IjMqYht6MXJd7CpH3Db5k1/6tsDSaGA2qBAwrImFrrCbLwuyNZNcz3GbFHfSYDhpZUnNC4h0j+FrCFFP73gq5xCi9p6b2XWgbk7q+fg9A1f6BNCKnrU2gAA=",
-      "hash": "e6dfc221",
+      "tint": "rgb(234 234 234)",
+      "lqip": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAAAwBQCdASowACEAPwl6sVMrp6QiqrqpWXAhCWkAAG9vlnshQn8wCyMm6OsHWyiebmX3wAD+75UDhCxi/WTpoXt9/M4dRaxUZUW1yMfCCTqEU0qP8NCB6O4tLRTrnVISqktD9XCWNTjiS70QVUZxW6sdbY1LCW5M0CSij1Z1atPmERtW2+3qU0PNZ/n12IS6EjdrID1Nwzj9SH3Lhp26JwTnyRKSSQAA",
+      "hash": "98c12692",
       "files": {
         "480": {
-          "avif": 6962,
-          "webp": 9162
+          "avif": 7847,
+          "webp": 10584
         },
         "640": {
-          "avif": 12892,
-          "webp": 15432
+          "avif": 12549,
+          "webp": 16816
         },
         "968": {
-          "avif": 22174,
-          "webp": 26432
+          "avif": 21868,
+          "webp": 29626
         },
         "1300": {
-          "avif": 22971,
-          "webp": 38048
+          "avif": 23378,
+          "webp": 41198
         }
       }
     },
     "settings-en-dark": {
       "width": 1300,
       "height": 900,
-      "tint": "rgb(35 35 36)",
-      "lqip": "data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAADQBQCdASowACEAPwlyrFCrpqQisdM8AXAhCWkACRAC28JZ/8ECH5muLj/gQFM1DrV9skJEHR34AP7vgu3u1gNKizpLjJgMIUGXbTr+5FqzuEpQOJC24sVoj0KaUuEvJaM2QwjKiaZ6D2mm5mw1xcvgwchtqBkCt2U1JJpU4wR3Z1s9NSg7ruz6TFOrzm75NIPpqH2eOuET7WfUIkF06rG/mQJRf25TogSOQo4dmZ+ZzbZwAAAAAA==",
-      "hash": "3ea2ca81",
+      "tint": "rgb(36 36 37)",
+      "lqip": "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAACwBQCdASowACEAPwFsrE+rJiQiNVK9UWAgCWkACBAHNftqIbtCCqhmslmafR4EhGkH+yTY+AAA/u/pG9nLfI2pEswKMFTp0uym0CWxi13ubbmzdi0J6Jg3MKDBPbYN/p3AvSHe7N0S4MsgW31eDZ0ZhHdNvfmHfy79yCklF9EX0V6dsiFzUlLofeLZybqCmYbXHNcCktFTRXWA+RSGm1S6nCkjgkula07ta7mNAtEjEpPi2uwQmEDAAAA=",
+      "hash": "03ac6e4c",
       "files": {
         "480": {
-          "avif": 6985,
-          "webp": 9176
+          "avif": 7760,
+          "webp": 10674
         },
         "640": {
-          "avif": 12990,
-          "webp": 15542
+          "avif": 12033,
+          "webp": 16472
         },
         "968": {
-          "avif": 21463,
-          "webp": 26262
+          "avif": 20847,
+          "webp": 28936
         },
         "1300": {
-          "avif": 22111,
-          "webp": 37348
+          "avif": 22019,
+          "webp": 39572
         }
       }
     }

@@ -11,22 +11,22 @@
     "issues": "https://github.com/devyujie/earbuddy/issues"
   },
   "latest": {
-    "version": "1.3.1",
-    "tag": "v1.3.1",
-    "title": "EarBuddy 1.3.1",
-    "date": "2026-12-15",
-    "publishedAt": "2026-12-15T06:51:02Z",
-    "url": "https://github.com/devyujie/earbuddy/releases/tag/v1.3.1",
+    "version": "1.3.2",
+    "tag": "v1.3.2",
+    "title": "EarBuddy 1.3.2",
+    "date": "2026-12-16",
+    "publishedAt": "2026-12-16T06:11:02Z",
+    "url": "https://github.com/devyujie/earbuddy/releases/tag/v1.3.2",
     "installer": {
-      "name": "EarBuddy-Setup-1.3.1.exe",
-      "url": "https://github.com/devyujie/earbuddy/releases/download/v1.3.1/EarBuddy-Setup-1.3.1.exe",
-      "size": 11745526
+      "name": "EarBuddy-Setup-1.3.2.exe",
+      "url": "https://github.com/devyujie/earbuddy/releases/download/v1.3.2/EarBuddy-Setup-1.3.2.exe",
+      "size": 11762675
     },
     "portable": {
-      "name": "EarBuddy-1.3.1-win-portable.zip",
-      "url": "https://github.com/devyujie/earbuddy/releases/download/v1.3.1/EarBuddy-1.3.1-win-portable.zip",
-      "size": 14232891
+      "name": "EarBuddy-1.3.2-win-portable.zip",
+      "url": "https://github.com/devyujie/earbuddy/releases/download/v1.3.2/EarBuddy-1.3.2-win-portable.zip",
+      "size": 14247230
     }
   },
-  "updatedAt": "2026-12-15T07:13:24.713Z"
+  "updatedAt": "2026-12-16T08:52:29.567Z"
 }
