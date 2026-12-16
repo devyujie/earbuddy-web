@@ -4,7 +4,6 @@ import { BrandMark } from "@/components/icons/brand-mark";
 import { BUILD_YEAR } from "@/data/build";
 import { SITE } from "@/data/site";
 import { localePath, useI18n } from "@/i18n";
-import { renderInline } from "@/lib/markdown";
 
 /** A link of the footer: where it leads, and — within the page that is open — where it goes (src/lib/place.ts). */
 type Address = { href: string; place?: string };
@@ -106,14 +105,9 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-separator pt-6 text-xs leading-relaxed text-label-2">
-          <p>
-            {renderInline(t("footer.licenseNote", { url: SITE.app.license }))}
-            {" · "}
-            {t("footer.icons")}
-          </p>
+        <div className="mt-10 border-t border-separator pt-6 text-xs leading-relaxed text-label-2">
           {/* The last line of the page: who holds the copyright — by their nickname, a link to their page on GitHub — and the year it is read in. */}
-          <p className="mt-2 text-label tabular-nums">
+          <p className="text-label tabular-nums">
             © <span data-year>{year}</span>{" "}
             <a
               href={SITE.author.url}

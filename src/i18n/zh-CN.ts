@@ -134,7 +134,6 @@ export const zhCN = {
   "faq.price.a": "完全免费，基于 MIT 开源协议发布，源代码托管在 GitHub。",
 
   "changelog.title": "最新版本更新内容",
-  "changelog.synced": "同步于 {date}",
   "changelog.release": "发布说明",
   "changelog.prerelease": "预览版本",
   "changelog.noNotes": "该版本暂未提供更新说明。",
@@ -161,9 +160,7 @@ export const zhCN = {
   "footer.issues": "问题反馈",
   "footer.contributing": "参与贡献",
   "footer.license": "MIT 开源协议",
-  "footer.icons": "界面图标来自 Lucide",
   "footer.rights": "，保留所有权利。",
-  "footer.licenseNote": "EarBuddy 基于 [MIT 开源协议]({url}) 发布",
 
   "notFound.title": "找不到这个页面",
   "notFound.text": "你访问的页面不存在，或者链接地址已经变更。",

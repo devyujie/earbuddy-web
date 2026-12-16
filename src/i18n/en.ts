@@ -145,7 +145,6 @@ export const en: Record<MessageKey, string> = {
   "faq.price.a": "Yes, completely free and open source under the MIT License on GitHub.",
 
   "changelog.title": "What's new in the latest release",
-  "changelog.synced": "Synced {date}",
   "changelog.release": "Release notes",
   "changelog.prerelease": "Pre-release",
   "changelog.noNotes": "No release notes available for this version.",
@@ -172,9 +171,7 @@ export const en: Record<MessageKey, string> = {
   "footer.issues": "Report an Issue",
   "footer.contributing": "Contributing",
   "footer.license": "MIT License",
-  "footer.icons": "Icons by Lucide",
   "footer.rights": ". All rights reserved.",
-  "footer.licenseNote": "EarBuddy is released under the [MIT License]({url})",
 
   "notFound.title": "Page not found",
   "notFound.text": "The page you're looking for doesn't exist or has moved.",

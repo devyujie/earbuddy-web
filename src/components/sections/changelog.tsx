@@ -76,7 +76,7 @@ function ReleaseEntry({
  */
 export function ChangelogSection() {
   const { t, locale, changelog } = useI18n();
-  const { updatedAt, hasEarlier, changelogUrl, release, found } = changelog;
+  const { hasEarlier, changelogUrl, release, found } = changelog;
 
   return (
     <section id="changelog" aria-labelledby="changelog-title" className="py-24 sm:py-36">
@@ -104,11 +104,6 @@ export function ChangelogSection() {
                   <span className="sr-only"> ({t("a11y.githubWindow")})</span>
                 </a>
               </div>
-            )}
-            {updatedAt && (
-              <p className="mt-6 text-center text-sm text-label-2 tabular-nums">
-                {t("changelog.synced", { date: formatDate(updatedAt, locale) })}
-              </p>
             )}
           </>
         )}
